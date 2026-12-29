@@ -82,7 +82,7 @@
       const errData = await res.json().catch(() => ({}));
       if (res.status === 401) {
         sessionStorage.removeItem("3dulpin_admin_token");
-        window.location.href = "/admin/login";
+        window.location.href = "/";
       }
       throw new Error(errData.error || "Authorization required.");
     }
@@ -928,7 +928,7 @@
   async function doLogout() {
     await fetch("/api/admin/auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
     sessionStorage.removeItem("3dulpin_admin_token");
-    window.location.href = "/admin/login";
+    window.location.href = "/";
   }
 
   function debounce(fn, ms = 240) {

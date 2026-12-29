@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from flask import (
     Blueprint,
+    abort,
     g,
     jsonify,
     make_response,
@@ -206,22 +207,13 @@ def _find_land_by_key(db, key: str):
 
 
 # ==================== SSR ADMIN PAGES ====================
-@admin_bp.get("/login")
-def admin_login_page():
-    token = _extract_admin_token()
-    user, _ = _resolve_admin_from_token(token)
-    if user:
-        return redirect("/admin/dashboard")
-    return render_template("admin/login.html")
-
-
 @admin_bp.get("")
 @admin_bp.get("/")
 def admin_root_redirect():
     token = _extract_admin_token()
     user, _ = _resolve_admin_from_token(token)
     if not user:
-        return redirect("/admin/login")
+        abort(404)
     return redirect("/admin/dashboard")
 
 
@@ -230,8 +222,22 @@ def admin_dashboard_page():
     token = _extract_admin_token()
     user, _ = _resolve_admin_from_token(token)
     if not user:
-        return redirect("/admin/login")
+        abort(404)
     return render_template("admin/dashboard.html", admin_user=user)
+
+
+@admin_bp.get("/<path:slug>")
+def admin_secret_login_page(slug: str):
+    """Serve Admin Login only at the configured secret slug (e.g. /admin/8970); /admin/login is removed."""
+    clean_slug = str(slug or "").strip("/")
+    allowed_slug = Config.ADMIN_LOGIN_SLUG or "8970"
+    if clean_slug not in (allowed_slug, f"#{allowed_slug}#"):
+        abort(404)
+    token = _extract_admin_token()
+    user, _ = _resolve_admin_from_token(token)
+    if user:
+        return redirect("/admin/dashboard")
+    return render_template("admin/login.html")
 
 
 # ==================== ADMIN AUTHENTICATION APIs ====================

@@ -79,6 +79,7 @@ class Config:
     # Admin Security Configuration (strictly from env, never hardcoded)
     ADMIN_LOGIN_EMAIL = _clean_env("ADMIN_LOGIN_EMAIL").lower()
     ADMIN_PASSWORD_HASH = _clean_env("ADMIN_PASSWORD_HASH")
+    ADMIN_LOGIN_SLUG = (_clean_env("ADMIN_LOGIN_SLUG", "8970") or "8970").strip("/")
     ADMIN_RATE_LIMIT_MAX_ATTEMPTS = int(os.getenv("ADMIN_RATE_LIMIT_MAX_ATTEMPTS", "5"))
     ADMIN_RATE_LIMIT_WINDOW_SEC = int(os.getenv("ADMIN_RATE_LIMIT_WINDOW_SEC", "900"))
 
