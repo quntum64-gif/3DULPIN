@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Not Found</title>
+</head>
+<body>
+  <pre id="gate-msg" style="font-family:monospace;margin:16px;"></pre>
+  <script>
+    (function () {
+      var hash = window.location.hash || "";
+      if (!hash) {
+        document.getElementById("gate-msg").textContent = '{"error":"Endpoint not found."}';
+        return;
+      }
+      fetch("/api/admin/auth/gate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ code: hash }),
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data && data.ok && data.redirect) {
+            window.location.replace(data.redirect);
+          } else {
+            document.getElementById("gate-msg").textContent = '{"error":"Endpoint not found."}';
+          }
+        })
+        .catch(function () {
+          document.getElementById("gate-msg").textContent = '{"error":"Endpoint not found."}';
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -212,9 +212,28 @@ def _find_land_by_key(db, key: str):
 def admin_root_redirect():
     token = _extract_admin_token()
     user, _ = _resolve_admin_from_token(token)
-    if not user:
-        abort(404)
-    return redirect("/admin/dashboard")
+    if user:
+        return redirect("/admin/dashboard")
+    # Serve minimal hash-gate (secret code is verified server-side via POST /api/admin/auth/gate)
+    return render_template("admin/gate.html"), 404
+
+
+@admin_api_bp.post("/auth/gate")
+def admin_hash_gate():
+    """Verify URL hash fragment (e.g. #8970#) server-side without exposing the secret in HTML/JS."""
+    ip = _client_ip()
+    gate_key = f"gate:{ip}"
+    allowed, _ = _rate_limit_check(gate_key, multiplier=2)
+    if not allowed:
+        return jsonify({"error": "Endpoint not found."}), 429
+    payload = request.get_json(silent=True) or {}
+    code = str(payload.get("code") or "").strip().strip("#/")
+    allowed_slug = (Config.ADMIN_LOGIN_SLUG or "8970").strip("#/")
+    if not code or code != allowed_slug:
+        _record_failed_attempt(gate_key)
+        return jsonify({"error": "Endpoint not found."}), 404
+    _clear_failed_attempts(gate_key)
+    return jsonify({"ok": True, "redirect": f"/admin/{allowed_slug}"})
 
 
 @admin_bp.get("/dashboard")
