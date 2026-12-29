@@ -461,6 +461,8 @@ def admin_stats():
             reported_props += 1
 
     pgs_hostels = []
+    pgs_only_cnt = 0
+    hostels_only_cnt = 0
     rooms = []
     rental_approval_counts = {"Approved": 0, "Pending": 0, "Rejected": 0}
     reported_rentals = 0
@@ -472,6 +474,10 @@ def admin_stats():
             rooms.append(h)
         else:
             pgs_hostels.append(h)
+            if t == "Hostel":
+                hostels_only_cnt += 1
+            else:
+                pgs_only_cnt += 1
         ap = str(h.get("approvalStatus") or ("Rejected" if h.get("status") == "Rejected" else "Pending"))
         rental_approval_counts[ap] = rental_approval_counts.get(ap, 0) + 1
         if h.get("reported"):
@@ -644,7 +650,10 @@ def admin_stats():
                 "activeProperties": active_properties_cnt,
                 "soldProperties": sold_properties_cnt,
                 "totalPgsHostels": len(pgs_hostels),
+                "totalPgsOnly": pgs_only_cnt,
+                "totalHostelsOnly": hostels_only_cnt,
                 "totalRooms": len(rooms),
+                "totalRentalsAll": len(pgs_hostels) + len(rooms),
                 "totalBedsAvailable": room_beds_cnt,
                 "pendingApprovals": pending_approvals,
                 "pendingPropsCount": prop_approval_counts.get("Pending", 0),

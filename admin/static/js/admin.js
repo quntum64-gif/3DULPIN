@@ -385,10 +385,13 @@
     setText("kpi-lands-sub", `${formatNum(s.verifiedLandsCount)} Verified · ${formatNum(s.pendingLandsCount)} Pending`);
     setText("kpi-properties", formatNum(s.totalProperties));
     setText("kpi-properties-sub", `${formatNum(s.activeProperties)} Active · ${formatNum(s.totalPurchases)} Purchases`);
-    setText("kpi-pgs", formatNum(s.totalPgsHostels));
-    setText("kpi-pgs-sub", `${formatNum(s.totalBookings)} Bookings recorded`);
+    setText("kpi-pgs", formatNum(s.totalRentalsAll ?? ((s.totalPgsHostels || 0) + (s.totalRooms || 0))));
+    setText(
+      "kpi-pgs-sub",
+      `${formatNum(s.totalPgsOnly ?? s.totalPgsHostels)} PGs · ${formatNum(s.totalHostelsOnly ?? 0)} Hostels · ${formatNum(s.totalRooms)} Rooms`
+    );
     setText("kpi-rooms", formatNum(s.totalRooms));
-    setText("kpi-rooms-sub", `${formatNum(s.totalBedsAvailable)} Beds available`);
+    setText("kpi-rooms-sub", `${formatNum(s.totalBedsAvailable)} Total beds · ${formatNum(s.totalBookings)} Bookings`);
 
     setBadge("nav-approvals-badge", s.pendingApprovals);
     setBadge("nav-complaints-badge", s.openComplaints);
@@ -591,7 +594,16 @@
     const sum = data.summary || {};
     const pill = document.getElementById("rentals-summary-pill");
     if (pill) {
-      pill.textContent = `${sum.totalAll ?? state.rentals.length} Total · ${sum.pgsHostels ?? 0} PGs & Hostels · ${sum.rooms ?? 0} Rooms`;
+      pill.textContent = `Showing ${state.rentals.length} of ${sum.totalAll ?? state.rentals.length} · ${sum.pgsHostels ?? 0} PGs & Hostels · ${sum.rooms ?? 0} Rooms`;
+    }
+    const kindSel = document.getElementById("rentals-kind-filter");
+    if (kindSel && sum.totalAll !== undefined) {
+      const optAll = kindSel.querySelector('option[value="all"]');
+      const optPg = kindSel.querySelector('option[value="pg_hostel"]');
+      const optRoom = kindSel.querySelector('option[value="room"]');
+      if (optAll) optAll.textContent = `All Rentals (${sum.totalAll})`;
+      if (optPg) optPg.textContent = `PGs & Hostels (${sum.pgsHostels})`;
+      if (optRoom) optRoom.textContent = `Room Listings (${sum.rooms})`;
     }
 
     const tbody = document.getElementById("rentals-tbody");
