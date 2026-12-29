@@ -3,7 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3DULPIN | Login &amp; 3D Architectural Portal</title>
+  <title>3DULPIN | Land, Property and PG Listings</title>
+  <meta name="description" content="3DULPIN lets you verify 14-character ULPIN digital land records, explore land and house listings across Karnataka without brokers, and find student PGs, hostels, and rooms." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="{{ canonical_url }}" />
+  {% if google_site_verification %}
+  <meta name="google-site-verification" content="{{ google_site_verification }}" />
+  {% endif %}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="3DULPIN" />
+  <meta property="og:title" content="3DULPIN | Land, Property and PG Listings" />
+  <meta property="og:description" content="Verify 14-character ULPIN digital land records, browse land and house listings across Karnataka, and discover student PGs, hostels, and rooms." />
+  <meta property="og:url" content="{{ canonical_url }}" />
+  <meta property="og:image" content="{{ og_image_url }}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="3DULPIN | Land, Property and PG Listings" />
+  <meta name="twitter:description" content="Verify 14-character ULPIN digital land records, browse land and house listings across Karnataka, and discover student PGs, hostels, and rooms." />
+  <meta name="twitter:image" content="{{ og_image_url }}" />
+  <script type="application/ld+json">
+  {{ {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "3DULPIN",
+        "url": site_url,
+        "description": "Digital 3D land records with ULPIN verification, property listings, and student PG, hostel, and room discovery."
+      },
+      {
+        "@type": "Organization",
+        "name": "3DULPIN",
+        "url": site_url,
+        "logo": site_url ~ "/static/favicon.svg"
+      }
+    ]
+  } | tojson }}
+  </script>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <script>
     if (window.location.protocol === "file:" || window.location.port === "5500") {

@@ -3,7 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3DULPIN | QR Record Verification</title>
+  {% if land %}
+    {% set _loc = (land.village or land.locality or '') ~ (', ' if (land.village or land.locality) and land.district else '') ~ (land.district or '') %}
+    {% set _title = (land.title or 'Land Record') ~ ' (' ~ land.ulpin ~ ') | 3DULPIN' %}
+    {% set _desc = 'ULPIN ' ~ land.ulpin ~ ' - ' ~ (land.title or 'Digital Land Record') ~ (', ' ~ _loc if _loc else '') ~ ('. Area: ' ~ (land.area or 0) ~ ' ' ~ (land.areaUnit or 'sq ft') if land.area else '') ~ '. Certificate ' ~ (land.certificateNo or 'pending') ~ ' on 3DULPIN.' %}
+    <title>{{ _title }}</title>
+    <meta name="description" content="{{ _desc }}" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="3DULPIN" />
+    <meta property="og:title" content="{{ _title }}" />
+    <meta property="og:description" content="{{ _desc }}" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:image" content="{{ site_url }}/api/lands/{{ land.ulpin }}/qr" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="{{ _title }}" />
+    <meta name="twitter:description" content="{{ _desc }}" />
+    <meta name="twitter:image" content="{{ site_url }}/api/lands/{{ land.ulpin }}/qr" />
+    <script type="application/ld+json">
+    {{ {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": _title,
+      "description": _desc,
+      "url": canonical_url,
+      "isPartOf": { "@type": "WebSite", "name": "3DULPIN", "url": site_url },
+      "mainEntity": {
+        "@type": "Place",
+        "name": land.title or land.ulpin,
+        "identifier": land.ulpin,
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": land.village or land.locality or "",
+          "addressRegion": land.district or "",
+          "addressCountry": "IN"
+        }
+      }
+    } | tojson }}
+    </script>
+  {% else %}
+    <title>Record Not Found | 3DULPIN</title>
+    <meta name="description" content="No digital land record matched the requested ULPIN identifier on 3DULPIN." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+  {% endif %}
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

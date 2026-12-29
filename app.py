@@ -1,7 +1,8 @@
 """Main Flask application entry point for 3Dulpin."""
 
 import mimetypes
-from flask import Flask, jsonify, render_template
+from flask import Flask, Response, jsonify, render_template, request
+from xml.sax.saxutils import escape as xml_escape
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -55,25 +56,45 @@ def create_app() -> Flask:
     app.register_blueprint(admin_bp)
     app.register_blueprint(admin_api_bp)
 
+    def _site_url() -> str:
+        """Single canonical origin from APP_BASE_URL, CUSTOM_DOMAIN, or active request host."""
+        if Config.APP_BASE_URL:
+            return Config.APP_BASE_URL.rstrip("/")
+        if Config.CUSTOM_DOMAIN:
+            return f"https://{Config.CUSTOM_DOMAIN.strip().rstrip('/')}"
+        return request.host_url.rstrip("/")
+
+    def _seo_ctx(path: str = "/") -> dict:
+        base = _site_url()
+        clean_path = path if path.startswith("/") else f"/{path}"
+        return {
+            "custom_domain": Config.CUSTOM_DOMAIN,
+            "app_base_url": Config.APP_BASE_URL,
+            "site_url": base,
+            "canonical_url": f"{base}{clean_path}",
+            "og_image_url": f"{base}/static/images/login_hero_parcel.jpg",
+            "google_site_verification": Config.GOOGLE_SITE_VERIFICATION,
+        }
+
     @app.get("/")
     def landing_and_login():
         """Serve the Splash/Landing + 3D Login & Registration page."""
-        return render_template("index.html", custom_domain=Config.CUSTOM_DOMAIN, app_base_url=Config.APP_BASE_URL)
+        return render_template("index.html", **_seo_ctx("/"))
 
     @app.get("/dashboard")
     def dashboard_page():
         """Serve the SaaS Dashboard shell (protected client-side & via API tokens)."""
-        return render_template("dashboard.html", custom_domain=Config.CUSTOM_DOMAIN, app_base_url=Config.APP_BASE_URL)
+        return render_template("dashboard.html", **_seo_ctx("/dashboard"))
 
     @app.get("/privacy")
     def privacy_policy_page():
         """Serve the Privacy Policy page."""
-        return render_template("privacy.html", custom_domain=Config.CUSTOM_DOMAIN, app_base_url=Config.APP_BASE_URL)
+        return render_template("privacy.html", **_seo_ctx("/privacy"))
 
     @app.get("/terms")
     def terms_conditions_page():
         """Serve the Terms and Conditions page."""
-        return render_template("terms.html", custom_domain=Config.CUSTOM_DOMAIN, app_base_url=Config.APP_BASE_URL)
+        return render_template("terms.html", **_seo_ctx("/terms"))
 
     @app.get("/land/<ulpin>")
     @app.get("/verify/<ulpin>")
@@ -101,7 +122,69 @@ def create_app() -> Flask:
             history_count = sum(
                 1 for _ in db.collection("ownership_history").where("ulpin", "==", ulpin_key).stream()
             )
-        return render_template("verify_land.html", ulpin=canon, land=land, history_count=history_count)
+            seo_ulpin = ulpin_key
+        else:
+            seo_ulpin = canon
+        return render_template(
+            "verify_land.html",
+            ulpin=canon,
+            land=land,
+            history_count=history_count,
+            **_seo_ctx(f"/land/{seo_ulpin}"),
+        )
+
+    @app.get("/robots.txt")
+    def robots_txt():
+        """Serve robots.txt allowing public pages and pointing to sitemap.xml."""
+        base = _site_url()
+        body = (
+            "User-agent: *\n"
+            "Allow: /\n"
+            "Allow: /privacy\n"
+            "Allow: /terms\n"
+            "Allow: /land/\n"
+            "Disallow: /dashboard\n"
+            "Disallow: /admin/\n"
+            "Disallow: /api/\n"
+            f"\nSitemap: {base}/sitemap.xml\n"
+        )
+        return Response(body, mimetype="text/plain; charset=utf-8")
+
+    @app.get("/sitemap.xml")
+    def sitemap_xml():
+        """Serve dynamic XML sitemap with public indexable pages and live ULPIN land pages only."""
+        base = _site_url()
+        urls = [
+            (f"{base}/", "", "weekly", "1.0"),
+            (f"{base}/privacy", "", "monthly", "0.3"),
+            (f"{base}/terms", "", "monthly", "0.3"),
+        ]
+        try:
+            db = get_db()
+            seen = set()
+            for snap in db.collection("lands").stream():
+                row = snap.to_dict() or {}
+                u = str(row.get("ulpin") or "").strip().upper()
+                if not u or u in seen:
+                    continue
+                seen.add(u)
+                raw_dt = str(row.get("updatedAt") or row.get("createdAt") or "")[:10]
+                lastmod = raw_dt if len(raw_dt) == 10 and raw_dt[4] == "-" and raw_dt[7] == "-" else ""
+                urls.append((f"{base}/land/{u}", lastmod, "weekly", "0.7"))
+        except Exception:
+            pass
+
+        parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+        for loc, lastmod, changefreq, priority in urls:
+            parts.append("  <url>")
+            parts.append(f"    <loc>{xml_escape(loc)}</loc>")
+            if lastmod:
+                parts.append(f"    <lastmod>{xml_escape(lastmod)}</lastmod>")
+            parts.append(f"    <changefreq>{changefreq}</changefreq>")
+            parts.append(f"    <priority>{priority}</priority>")
+            parts.append("  </url>")
+        parts.append("</urlset>")
+        return Response("\n".join(parts) + "\n", mimetype="application/xml; charset=utf-8")
 
     @app.get("/api/public-config")
     def public_config():

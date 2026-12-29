@@ -32,6 +32,7 @@ class Config:
     DEBUG = FLASK_ENV == "development" and not bool(os.getenv("RENDER"))
     CUSTOM_DOMAIN = _clean_env("CUSTOM_DOMAIN")
     APP_BASE_URL = _clean_env("APP_BASE_URL")
+    GOOGLE_SITE_VERIFICATION = _clean_env("GOOGLE_SITE_VERIFICATION")
 
     # Cookie & Session Security (strict in Render/HTTPS production)
     SESSION_COOKIE_HTTPONLY = True
