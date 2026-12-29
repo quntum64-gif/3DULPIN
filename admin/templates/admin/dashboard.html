@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3DULPIN | Admin Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/static/css/admin.css?v=9" />
+</head>
+<body class="admin-app-body">
+  <div id="admin-drawer-backdrop" class="admin-backdrop hidden"></div>
+
+  <!-- LEFT SIDEBAR -->
+  <aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin Navigation">
+    <div class="admin-sidebar-top">
+      <div class="admin-sidebar-brand">
+        <div class="admin-pin-logo gold-house-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="#aa6d1b"/>
+            <path d="M20 9 30 14.8v10.4L20 31l-10-5.8V14.8L20 9z" stroke="#f5eee3" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M20 9v11m0 0 10-5.2M20 20l-10-5.2" stroke="#f0d9b5" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="admin-brand-text">3DULPIN</div>
+        <div class="admin-brand-caption">Governance &amp; Admin Console</div>
+      </div>
+
+      <button id="admin-close-drawer" class="admin-icon-btn mobile-only sidebar-close-abs" type="button" aria-label="Close navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+
+      <nav class="admin-nav">
+        <button class="admin-nav-item active" data-section="overview" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="admin-nav-item" data-section="users" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>User Management</span>
+        </button>
+        <button class="admin-nav-item" data-section="lands" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg>
+          <span>Land Management</span>
+        </button>
+        <button class="admin-nav-item" data-section="rentals" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/><path d="M17 11h5v9"/></svg>
+          <span>Rental Management</span>
+        </button>
+        <button class="admin-nav-item" data-section="approvals" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/></svg>
+          <span>Approvals</span>
+          <span id="nav-approvals-badge" class="admin-nav-badge hidden">0</span>
+        </button>
+        <button class="admin-nav-item" data-section="receipts" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+          <span>Payment Receipts</span>
+          <span id="nav-receipts-badge" class="admin-nav-badge hidden">0</span>
+        </button>
+        <button class="admin-nav-item" data-section="certificates" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>ULPIN Certificates</span>
+          <span id="nav-certs-badge" class="admin-nav-badge hidden">0</span>
+        </button>
+        <button class="admin-nav-item" data-section="complaints" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="15" x2="12.01" y2="15"/></svg>
+          <span>Complaints</span>
+          <span id="nav-complaints-badge" class="admin-nav-badge hidden">0</span>
+        </button>
+        <button class="admin-nav-item" data-section="reports" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="16" x2="8" y2="13"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="16" y1="16" x2="16" y2="14"/></svg>
+          <span>Reports</span>
+        </button>
+        <button class="admin-nav-item" data-section="logs" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg>
+          <span>Activity Logs</span>
+        </button>
+        <button class="admin-nav-item" data-section="settings" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+        <button id="admin-logout-btn" class="admin-nav-item logout-nav" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Decorative Flowing Gold Contour Lines (matching reference footer) -->
+    <div class="sidebar-art sidebar-gold-waves" aria-hidden="true">
+      <svg viewBox="0 0 248 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldWaveGrad" x1="0" y1="0" x2="248" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#c89a3e" stop-opacity="0.45"/>
+            <stop offset="0.6" stop-color="#e3bd69" stop-opacity="0.28"/>
+            <stop offset="1" stop-color="#8b6724" stop-opacity="0.06"/>
+          </linearGradient>
+        </defs>
+        <path d="M-10 38C45 12 86 68 145 50S210 18 260 32" stroke="url(#goldWaveGrad)" stroke-width="1"/>
+        <path d="M-10 50C48 22 92 78 152 58S214 28 260 44" stroke="url(#goldWaveGrad)" stroke-width="1"/>
+        <path d="M-10 62C52 34 98 86 158 66S218 40 260 56" stroke="url(#goldWaveGrad)" stroke-width="1"/>
+        <path d="M-10 74C56 46 104 96 164 76S222 52 260 68" stroke="url(#goldWaveGrad)" stroke-width="1"/>
+      </svg>
+      <div class="sidebar-tagline">3DULPIN Governance Console</div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="admin-workspace">
+    <!-- TOP BAR -->
+    <header class="admin-topbar">
+      <div class="admin-topbar-glow" aria-hidden="true"></div>
+      <div class="admin-topbar-left">
+        <button id="admin-open-drawer" class="admin-icon-btn" type="button" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+        <div class="admin-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="admin-global-search" type="search" placeholder="Search anything..." />
+        </div>
+      </div>
+
+      <div class="admin-topbar-right">
+        <button id="admin-notif-bell" class="admin-bell-btn" type="button" aria-label="Pending notifications" title="Pending approvals & open complaints">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="admin-bell-badge" class="admin-bell-badge hidden">0</span>
+        </button>
+
+        <div class="admin-profile-wrap">
+          <button id="admin-profile-btn" class="admin-profile-pill" type="button" aria-expanded="false">
+            <span class="admin-avatar">{{ (admin_user.name or 'A')[0]|upper }}</span>
+            <span class="admin-profile-label">Admin</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="chev"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="admin-profile-menu" class="admin-dropdown hidden">
+            <div class="admin-dropdown-meta">
+              <strong>{{ admin_user.name }}</strong>
+              <small>{{ admin_user.email }}</small>
+            </div>
+            <button type="button" data-goto-section="settings">Settings</button>
+            <a href="/">Open User Website</a>
+            <button type="button" class="danger-item" id="admin-logout-menu">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="admin-toast-wrap" class="admin-toast-wrap" aria-live="polite"></div>
+
+    <main class="admin-content">
+      <!-- ==================== 1. DASHBOARD OVERVIEW ==================== -->
+      <section id="sec-overview" class="admin-section active">
+        <div class="admin-page-head admin-hero-skyline">
+          <div class="admin-skyline-art" aria-hidden="true">
+            <svg viewBox="0 0 420 90" fill="currentColor" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax slice">
+              <rect x="40" y="54" width="22" height="36" rx="1"/>
+              <rect x="68" y="42" width="18" height="48" rx="1"/>
+              <rect x="92" y="30" width="28" height="60" rx="1"/>
+              <rect x="128" y="48" width="20" height="42" rx="1"/>
+              <rect x="154" y="18" width="32" height="72" rx="1"/>
+              <rect x="166" y="8" width="8" height="10"/>
+              <rect x="192" y="38" width="24" height="52" rx="1"/>
+              <rect x="222" y="24" width="30" height="66" rx="1"/>
+              <rect x="258" y="44" width="20" height="46" rx="1"/>
+              <rect x="284" y="12" width="36" height="78" rx="1"/>
+              <rect x="298" y="2" width="4" height="12"/>
+              <rect x="326" y="32" width="26" height="58" rx="1"/>
+              <rect x="358" y="46" width="22" height="44" rx="1"/>
+              <rect x="386" y="26" width="28" height="64" rx="1"/>
+            </svg>
+          </div>
+          <div class="admin-page-title-row">
+            <span class="admin-pulse-icon gold-chart-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="3.5" height="8" rx="1"/><rect x="8.5" y="10" width="3.5" height="11" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="4" width="2.5" height="17" rx="1"/><path d="M3 10.5 10 6l4 2.5L21 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h1>Admin Dashboard</h1>
+              <p>Welcome back, {{ admin_user.name or 'Admin' }}! Here's what's happening with 3DULPIN.</p>
+            </div>
+          </div>
+
+          <div class="admin-range-select-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <select id="admin-range-select" aria-label="Select dashboard timeframe">
+              <option value="30d" selected>Last 30 Days</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="all">All Time</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5 COLOR-GRADIENT KPI CARDS (EXACT REAL NUMBERS FROM WEBSITE DB) -->
+        <div class="kpi-row-5">
+          <article class="kpi-grad-card kpi-purple" data-goto-section="users">
+            <div class="kpi-card-main">
+              <div class="kpi-ico-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              </div>
+              <div class="kpi-copy">
+                <strong id="kpi-users">0</strong>
+                <span class="kpi-name">Total Users</span>
+                <span id="kpi-users-sub" class="kpi-meta">Loading live count...</span>
+              </div>
+            </div>
+            <svg class="kpi-watermark" viewBox="0 0 120 70" fill="currentColor" aria-hidden="true"><circle cx="72" cy="24" r="13"/><path d="M48 64c0-13 11-22 24-22s24 9 24 22"/><circle cx="102" cy="30" r="9"/><path d="M90 64c1-10 8-17 16-17 7 0 12 6 12 17"/></svg>
+          </article>
+
+          <article class="kpi-grad-card kpi-teal" data-goto-section="lands">
+            <div class="kpi-card-main">
+              <div class="kpi-ico-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.4 8 12 11.7 5.6 8 12 4.3zM5 9.8l6 3.5v6.4l-6-3.3V9.8zm8 9.9v-6.4l6-3.5v6.6l-6 3.3z"/></svg>
+              </div>
+              <div class="kpi-copy">
+                <strong id="kpi-lands">0</strong>
+                <span class="kpi-name">Total Land Listings</span>
+                <span id="kpi-lands-sub" class="kpi-meta">Loading live count...</span>
+              </div>
+            </div>
+            <svg class="kpi-watermark" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 62Q50 28 115 48"/><path d="M25 66Q65 40 118 58"/><path d="M45 68Q80 50 120 66"/></svg>
+          </article>
+
+          <article class="kpi-grad-card kpi-amber" data-goto-section="approvals">
+            <div class="kpi-card-main">
+              <div class="kpi-ico-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+              </div>
+              <div class="kpi-copy">
+                <strong id="kpi-properties">0</strong>
+                <span class="kpi-name">Total Properties</span>
+                <span id="kpi-properties-sub" class="kpi-meta">Loading live count...</span>
+              </div>
+            </div>
+            <svg class="kpi-watermark" viewBox="0 0 120 70" fill="currentColor" aria-hidden="true"><path d="M68 18L36 42h10v24h44V42h10L68 18z"/></svg>
+          </article>
+
+          <article class="kpi-grad-card kpi-magenta" data-goto-section="rentals">
+            <div class="kpi-card-main">
+              <div class="kpi-ico-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 11V5l-3-3-3 3v2H3v14h18V11h-6zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>
+              </div>
+              <div class="kpi-copy">
+                <strong id="kpi-pgs">0</strong>
+                <span class="kpi-name">Total PGs &amp; Hostels</span>
+                <span id="kpi-pgs-sub" class="kpi-meta">Loading live count...</span>
+              </div>
+            </div>
+            <svg class="kpi-watermark" viewBox="0 0 120 70" fill="currentColor" aria-hidden="true"><rect x="64" y="14" width="44" height="54" rx="2"/><rect x="44" y="34" width="24" height="34" rx="2"/></svg>
+          </article>
+
+          <article class="kpi-grad-card kpi-green" data-goto-section="rentals">
+            <div class="kpi-card-main">
+              <div class="kpi-ico-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>
+              </div>
+              <div class="kpi-copy">
+                <strong id="kpi-rooms">0</strong>
+                <span class="kpi-name">Total Rooms</span>
+                <span id="kpi-rooms-sub" class="kpi-meta">Loading live count...</span>
+              </div>
+            </div>
+            <svg class="kpi-watermark" viewBox="0 0 120 70" fill="currentColor" aria-hidden="true"><rect x="42" y="38" width="66" height="22" rx="4"/><rect x="46" y="28" width="22" height="12" rx="3"/><rect x="72" y="24" width="32" height="16" rx="3"/></svg>
+          </article>
+        </div>
+
+        <!-- MIDDLE ROW: PLATFORM GROWTH + PENDING APPROVALS -->
+        <div class="admin-mid-grid">
+          <article class="admin-panel-card">
+            <div class="panel-card-head">
+              <div class="panel-title-wrap">
+                <span class="panel-head-icon violet" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </span>
+                <h3>Platform Growth</h3>
+              </div>
+              <span id="growth-range-label" class="panel-chip-label">Last 30 Days</span>
+            </div>
+            <div id="platform-growth-chart" class="growth-chart-stage"></div>
+          </article>
+
+          <article class="admin-panel-card">
+            <div class="panel-card-head">
+              <div class="panel-title-wrap">
+                <span class="panel-head-icon amber" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <h3>Pending Approvals</h3>
+              </div>
+              <button class="panel-link-btn" data-goto-section="approvals" type="button">View All &rarr;</button>
+            </div>
+            <div id="overview-pending-list" class="overview-queue-list"></div>
+          </article>
+        </div>
+
+        <!-- BOTTOM ROW: RECENT ACTIVITY + QUICK ACTIONS -->
+        <div class="admin-mid-grid">
+          <article class="admin-panel-card">
+            <div class="panel-card-head">
+              <div class="panel-title-wrap">
+                <span class="panel-head-icon gold" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+                </span>
+                <h3>Recent Activity</h3>
+              </div>
+              <button class="panel-link-btn" data-goto-section="logs" type="button">View All &rarr;</button>
+            </div>
+            <div id="overview-activity-list" class="overview-activity-list"></div>
+          </article>
+
+          <article class="admin-panel-card">
+            <div class="panel-card-head">
+              <div class="panel-title-wrap">
+                <span class="panel-head-icon rose" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+                </span>
+                <h3>Quick Actions</h3>
+              </div>
+            </div>
+            <div class="quick-actions-grid">
+              <button class="quick-tile qt-purple" data-goto-section="users" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                <span>Manage Users</span>
+              </button>
+              <button class="quick-tile qt-indigo" data-goto-section="lands" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+                <span>Manage Listings</span>
+              </button>
+              <button class="quick-tile qt-amber" data-goto-section="reports" type="button">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
+                <span>View Reports</span>
+              </button>
+              <button class="quick-tile qt-rose" data-goto-section="complaints" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span>Check Complaints</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 2. USER MANAGEMENT ==================== -->
+      <section id="sec-users" class="admin-section">
+        <div class="section-head-line">
+          <h2>User Management</h2>
+          <p class="admin-muted-xs">View registered users, manage roles, and block or unblock accounts.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="users-search" type="search" placeholder="Search users by name, email, phone, or city..." />
+          <select id="users-role-filter" aria-label="Filter users by role">
+            <option value="all">All Roles</option>
+            <option value="Student">Student</option>
+            <option value="Land Owner">Land Owner</option>
+            <option value="PG Owner">PG Owner</option>
+            <option value="Admin">Admin</option>
+          </select>
+          <select id="users-status-filter" aria-label="Filter users by status">
+            <option value="all">All Accounts</option>
+            <option value="active">Active Only</option>
+            <option value="blocked">Blocked Only</option>
+          </select>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Location &amp; Phone</th>
+                  <th>Activity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. LAND MANAGEMENT ==================== -->
+      <section id="sec-lands" class="admin-section">
+        <div class="section-head-line">
+          <h2>Land Management</h2>
+          <p class="admin-muted-xs">Approve or reject ULPIN parcels, inspect details, or remove listings.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="lands-search" type="search" placeholder="Search ULPIN, survey #, owner, village, or district..." />
+          <select id="lands-status-filter" aria-label="Filter lands by status">
+            <option value="all">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="verified">Approved / Verified</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <label class="admin-check-pill">
+            <input id="lands-reported-only" type="checkbox" />
+            <span>Reported Only</span>
+          </label>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ULPIN &amp; Title</th>
+                  <th>Owner &amp; Survey #</th>
+                  <th>Area &amp; Location</th>
+                  <th>Verification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lands-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. RENTAL MANAGEMENT ==================== -->
+      <section id="sec-rentals" class="admin-section">
+        <div class="section-head-line flex-between">
+          <div>
+            <h2>Rental Management (PGs, Hostels &amp; Rooms)</h2>
+            <p class="admin-muted-xs">Approve or reject PG/hostel/room listings and monitor reported entries. Auto-syncs live with the website.</p>
+          </div>
+          <span id="rentals-summary-pill" class="a-pill a-pill-neutral">All Rentals</span>
+        </div>
+        <div class="admin-toolbar">
+          <input id="rentals-search" type="search" placeholder="Search PG, hostel, room, owner, or city..." />
+          <select id="rentals-kind-filter" aria-label="Filter by accommodation kind">
+            <option value="all">All Rentals</option>
+            <option value="pg_hostel">PGs &amp; Hostels</option>
+            <option value="room">Room Listings</option>
+          </select>
+          <select id="rentals-approval-filter" aria-label="Filter rentals by approval">
+            <option value="all">All Approvals</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <label class="admin-check-pill">
+            <input id="rentals-reported-only" type="checkbox" />
+            <span>Reported Only</span>
+          </label>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Accommodation</th>
+                  <th>Owner &amp; Address</th>
+                  <th>Rent, Beds &amp; Bookings</th>
+                  <th>Approval &amp; Flags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rentals-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. APPROVALS & PROPERTIES ==================== -->
+      <section id="sec-approvals" class="admin-section">
+        <div class="section-head-line">
+          <h2>Approvals &amp; Property Listings</h2>
+          <p class="admin-muted-xs">Pending review queue and full direct-sale property approval system.</p>
+        </div>
+        <div class="admin-panel-card" style="margin-bottom:16px;">
+          <div class="panel-card-head">
+            <h3>Pending Queue</h3>
+            <span id="approvals-queue-count" class="a-pill a-pill-warn">0 Pending</span>
+          </div>
+          <div id="approvals-queue-list" class="overview-queue-list"></div>
+        </div>
+
+        <div class="admin-toolbar">
+          <input id="props-search" type="search" placeholder="Search property title, city, district, or seller..." />
+          <select id="props-approval-filter" aria-label="Filter properties by approval status">
+            <option value="all">All Properties</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+          <label class="admin-check-pill">
+            <input id="props-reported-only" type="checkbox" />
+            <span>Reported Only</span>
+          </label>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Property Listing</th>
+                  <th>Seller &amp; Contact</th>
+                  <th>Price &amp; Area</th>
+                  <th>Approval &amp; Flags</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="props-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAYMENT RECEIPTS ==================== -->
+      <section id="sec-receipts" class="admin-section">
+        <div class="section-head-line">
+          <h2>Payment Receipts</h2>
+          <p class="admin-muted-xs">Review Razorpay order IDs, payment IDs, and linked booking amounts, then Approve or Reject.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="receipts-search" type="search" placeholder="Search receipt #, payment ID, order ID, payer, or property..." />
+          <select id="receipts-status-filter" aria-label="Filter receipts by status">
+            <option value="all">All Status</option>
+            <option value="approved">Approved</option>
+            <option value="pending">Pending Review</option>
+            <option value="rejected">Rejected</option>
+            <option value="refunded">Refunded</option>
+          </select>
+          <select id="receipts-kind-filter" aria-label="Filter receipts by type">
+            <option value="all">All Types</option>
+            <option value="booking">PG / Hostel Booking</option>
+            <option value="purchase">Property Purchase</option>
+          </select>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Receipt &amp; Gateway IDs</th>
+                  <th>Payer</th>
+                  <th>Item / Property</th>
+                  <th>Amount &amp; Checks</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="receipts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ULPIN CERTIFICATES ==================== -->
+      <section id="sec-certificates" class="admin-section">
+        <div class="section-head-line">
+          <h2>ULPIN Certificates</h2>
+          <p class="admin-muted-xs">Review digital land certificates, QR verification links, SHA-256 signature hashes, and PDFs before approving.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="certs-search" type="search" placeholder="Search ULPIN, certificate #, survey #, owner, or hash..." />
+          <select id="certs-status-filter" aria-label="Filter certificates by status">
+            <option value="all">All Status</option>
+            <option value="Verified">Approved (Verified)</option>
+            <option value="Pending">Pending Review</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ULPIN &amp; Certificate #</th>
+                  <th>Owner &amp; Parcel</th>
+                  <th>Integrity Hash &amp; Docs</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="certs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. COMPLAINTS ==================== -->
+      <section id="sec-complaints" class="admin-section">
+        <div class="section-head-line">
+          <h2>Complaints</h2>
+          <p class="admin-muted-xs">Review reported listings and user complaints recorded in the database.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="complaints-search" type="search" placeholder="Search complaint subject, reporter, or target..." />
+          <select id="complaints-status-filter" aria-label="Filter complaints by status">
+            <option value="all">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="under review">Under Review</option>
+            <option value="resolved">Resolved</option>
+            <option value="dismissed">Dismissed</option>
+          </select>
+          <select id="complaints-type-filter" aria-label="Filter complaints by type">
+            <option value="all">All Targets</option>
+            <option value="land">Land</option>
+            <option value="property">Property</option>
+            <option value="pg">PG / Hostel</option>
+            <option value="room">Room</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Report / Subject</th>
+                  <th>Target</th>
+                  <th>Reporter</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. REPORTS & ANALYTICS ==================== -->
+      <section id="sec-reports" class="admin-section">
+        <div class="section-head-line flex-between">
+          <div>
+            <h2>Reports &amp; Analytics</h2>
+            <p class="admin-muted-xs">Live database distribution summaries and CSV summary export.</p>
+          </div>
+          <button id="export-reports-csv" class="admin-btn admin-btn-approve" type="button">Export Summary CSV</button>
+        </div>
+        <div class="admin-mid-grid">
+          <article class="admin-panel-card">
+            <div class="panel-card-head"><h3>Inventory Breakdown</h3></div>
+            <div id="chart-listings-bars" class="admin-bar-chart"></div>
+          </article>
+          <article class="admin-panel-card">
+            <div class="panel-card-head"><h3>Users by Role</h3></div>
+            <div id="chart-roles-bars" class="admin-bar-chart"></div>
+          </article>
+          <article class="admin-panel-card">
+            <div class="panel-card-head"><h3>Land Verification Status</h3></div>
+            <div id="chart-land-status" class="admin-bar-chart"></div>
+          </article>
+          <article class="admin-panel-card">
+            <div class="panel-card-head"><h3>Complaints by Status</h3></div>
+            <div id="chart-complaints-bars" class="admin-bar-chart"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== 8. ACTIVITY LOGS ==================== -->
+      <section id="sec-logs" class="admin-section">
+        <div class="section-head-line">
+          <h2>Activity Logs</h2>
+          <p class="admin-muted-xs">Chronological audit trail of every admin action and login event.</p>
+        </div>
+        <div class="admin-toolbar">
+          <input id="logs-search" type="search" placeholder="Filter audit logs by admin email, action, or target..." />
+        </div>
+        <div class="admin-panel-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Admin</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details &amp; IP</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. SETTINGS ==================== -->
+      <section id="sec-settings" class="admin-section">
+        <div class="section-head-line">
+          <h2>Settings</h2>
+          <p class="admin-muted-xs">Live backend security, database connection, and RBAC status.</p>
+        </div>
+        <article class="admin-panel-card">
+          <div class="panel-card-head"><h3>Security &amp; Database Status</h3></div>
+          <div id="settings-status-grid" class="admin-detail-grid"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div id="admin-detail-modal" class="admin-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="admin-modal-card">
+      <div class="admin-modal-head">
+        <h3 id="admin-modal-title">Record Details</h3>
+        <button id="admin-modal-close" class="admin-icon-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="admin-modal-body" class="admin-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/admin/static/js/admin.js?v=12" defer></script>
+</body>
+</html>

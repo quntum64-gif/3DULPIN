@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | 3Dulpin</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=45" />
+</head>
+<body class="app-body">
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <header class="legal-topbar">
+    <div class="legal-topbar-inner">
+      <a href="/" class="brand-lockup" style="text-decoration:none;color:inherit;">
+        <div class="brand-mark" style="color:#fff;font-weight:800;">3D</div>
+        <div>
+          <span class="brand-name">3Dulpin</span>
+          <span class="brand-sub">Land Records &amp; Student Housing</span>
+        </div>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/" class="btn btn-outline btn-sm">Home / Sign In</a>
+        <a href="/dashboard" class="btn btn-teal btn-sm">Dashboard</a>
+        <a href="/terms" class="btn btn-outline btn-sm">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 920px; margin: 0 auto; padding: 8px 20px 60px;">
+    <article class="card" style="padding: 30px 34px;">
+      <span class="section-eyebrow">Legal Documentation</span>
+      <h1 style="margin: 4px 0 8px;">Privacy Policy</h1>
+      <p class="muted-sm" style="margin-bottom: 22px;">Last updated: December 8, 2026 | Applies to 3Dulpin</p>
+
+      <h3>1. Information We Collect</h3>
+      <p class="muted">We collect account details you provide directly (full name, email address, role such as Student, Land Owner, or PG Owner, phone number, city, and PIN code), digital land record entries submitted to your private ULPIN vault, marketplace property listings, and accommodation booking details.</p>
+
+      <h3 style="margin-top:20px;">2. Private ULPIN Land Vault Access Control</h3>
+      <p class="muted">Records registered inside your Personal ULPIN Vault are scoped to your authenticated user ID or explicitly claimed parcel IDs so other marketplace users cannot view your private land records without authorization.</p>
+
+      <h3 style="margin-top:20px;">3. Property Listings, Housing Bookings &amp; Payments</h3>
+      <p class="muted">When you publish a property for direct sale or publish a Student PG, Room, or Hostel listing, your contact name, phone number, and property metadata are displayed to authenticated platform users. Payment flows run in Razorpay Test Mode or Escrow Demo Mode for demonstration purposes; 3Dulpin does not store raw card numbers.</p>
+
+      <h3 style="margin-top:20px;">4. Uploaded Files &amp; Location Services</h3>
+      <p class="muted">Uploaded property photos and land documents are stored in Supabase Storage or configured local storage. Browser GPS location is accessed only when you click location-filter controls to measure distance to campus or listings.</p>
+
+      <h3 style="margin-top:20px;">5. Data Retention &amp; Contact</h3>
+      <p class="muted">You may update your profile details or delete your property listings at any time from the dashboard. For privacy inquiries, contact the platform administrator via your registered account channel.</p>
+    </article>
+
+    <footer class="site-legal-footer" style="margin-top:24px;">
+      <span>&copy; 2026 3Dulpin | <strong>Powered by Quantum Coders</strong></span>
+      <div class="site-legal-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+      </div>
+    </footer>
+  </main>
+
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <script>
+    (function(){
+      var bar = document.getElementById("scroll-progress-bar");
+      var topBtn = document.getElementById("back-to-top-btn");
+      function onScroll(){
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar) bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + "%";
+        if (topBtn) topBtn.classList.toggle("visible", window.scrollY > 180);
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      topBtn && topBtn.addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3Dulpin | Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <script>
+    if (window.location.protocol === "file:" || window.location.port === "5500") {
+      window.location.replace("http://127.0.0.1:5000/dashboard" + (window.location.hash || ""));
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Mapbox GL JS & MapLibre GL JS (auto-selected based on MAPBOX_ACCESS_TOKEN) -->
+  <link href="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.css" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.7.0/mapbox-gl.js" defer></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+
+  <!-- Icons, Three.js, Razorpay -->
+  <script src="https://unpkg.com/lucide@0.453.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+
+  <link rel="stylesheet" href="/static/css/styles.css?v=56" />
+</head>
+<body class="app-body">
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+  <!-- AUTH GUARD OVERLAY (blocks dashboard until Supabase Auth resolves) -->
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-gate-card">
+      <div class="spinner-lg"></div>
+      <p>Verifying your 3Dulpin session...</p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <!-- TOP ANNOUNCEMENT TICKER -->
+    <div class="welcome-ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>3DULPIN Portal &bull; Verified 14-Character ULPIN Land Vault &bull; Interactive Three.js 3D Parcels &bull; Direct Karnataka Land &amp; House Marketplace &bull; Smart-Ranked Student PG &amp; Hostel Finder &bull; Powered by Quantum Coders</span>
+        <span>3DULPIN Portal &bull; Verified 14-Character ULPIN Land Vault &bull; Interactive Three.js 3D Parcels &bull; Direct Karnataka Land &amp; House Marketplace &bull; Smart-Ranked Student PG &amp; Hostel Finder &bull; Powered by Quantum Coders</span>
+      </div>
+    </div>
+
+    <!-- MOBILE SLIDE-OVER DRAWER BACKDROP -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- SLIDE-OVER NAVIGATION DRAWER (MOBILE & QUICK MENU) -->
+    <aside id="sidebar" class="sidebar" aria-label="Mobile Navigation Drawer">
+      <div class="sidebar-header">
+        <div class="brand-lockup" data-goto="overview">
+          <div class="brand-mark"><i data-lucide="box"></i></div>
+          <div>
+            <span class="brand-name">3Dulpin</span>
+            <span class="brand-sub">Verified 3D Platform</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn" type="button" aria-label="Close navigation">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Navigation Menu</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="land-records" type="button">
+          <i data-lucide="file-check-2"></i>
+          <span>ULPIN Land Vault</span>
+        </button>
+        <button class="nav-item" data-view="buy-sell-land" type="button">
+          <i data-lucide="landmark"></i>
+          <span>Buy &amp; Sell Land / House</span>
+        </button>
+        <button class="nav-item" data-view="find-housing" type="button">
+          <i data-lucide="building-2"></i>
+          <span>Find PG/Hostel</span>
+        </button>
+        <button class="nav-item" data-view="map-3d" type="button">
+          <i data-lucide="map"></i>
+          <span>3D Map</span>
+        </button>
+        <button class="nav-item" data-view="bookings" type="button">
+          <i data-lucide="calendar-check"></i>
+          <span>My Bookings</span>
+        </button>
+        <button class="nav-item" data-view="payments" type="button">
+          <i data-lucide="receipt"></i>
+          <span>Payments and Receipts</span>
+        </button>
+        <button class="nav-item" data-view="profile" type="button">
+          <i data-lucide="user-circle"></i>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-brand-credit">Powered by Quantum Coders</div>
+        <button class="nav-item nav-logout js-logout-trigger" type="button">
+          <i data-lucide="log-out"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA (TOP-DOWN FULL-WIDTH PORTAL SHELL) -->
+    <div class="main-wrap">
+      <!-- STICKY HORIZONTAL TOP NAVBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar" title="Open Navigation Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="6.5" x2="20" y2="6.5" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17.5" x2="20" y2="17.5" />
+            </svg>
+          </button>
+          <button class="brand-lockup topbar-brand" data-goto="overview" type="button">
+            <div class="brand-mark"><i data-lucide="box"></i></div>
+            <div class="brand-copy">
+              <span class="brand-name">3D<span>ulpin</span></span>
+              <span class="brand-sub">VERIFIED 3D PLATFORM</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <i data-lucide="search"></i>
+            <input id="global-search-input" type="search" placeholder="Search ULPIN, city, PG..." />
+          </div>
+
+          <div class="notif-wrap">
+            <button id="notif-btn" class="icon-btn" type="button" title="Notifications">
+              <i data-lucide="bell"></i>
+              <span id="notif-badge" class="notif-badge hidden">0</span>
+            </button>
+            <div id="notif-dropdown" class="notif-dropdown hidden">
+              <div class="notif-header">
+                <strong>Notifications</strong>
+                <button id="notif-read-all" class="text-btn" type="button">Mark all read</button>
+              </div>
+              <div id="notif-list" class="notif-list">
+                <div class="empty-mini">No notifications yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <button id="topbar-profile-btn" class="user-chip" type="button" title="Open Account Profile">
+            <div id="user-avatar" class="avatar-circle">U</div>
+            <div class="user-meta">
+              <span id="user-display-name" class="user-name">Loading...</span>
+              <span id="user-role-badge" class="role-badge">Member</span>
+            </div>
+          </button>
+
+          <button id="logout-btn" class="btn btn-sm btn-topbar-logout js-logout-trigger" type="button" title="Logout">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TOAST CONTAINER -->
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <!-- DYNAMIC VIEW CONTAINER -->
+      <main class="content-area">
+        <!-- ==================== 1. OVERVIEW (HOMEPAGE SHOWCASE + METRICS) ==================== -->
+        <section id="view-overview" class="view-section active view-overview-full">
+          <!-- FULL-BLEED ARCHITECTURAL HERO BANNER -->
+          <div id="role-hero-banner" class="hero-banner">
+            <div class="hero-inner">
+              <div class="hero-copy">
+                <span id="role-hero-pill" class="hero-eyebrow">STUDENT PORTAL</span>
+                <h1 id="role-hero-title">Digital 3D Land Records &amp; <span class="hero-highlight">3D Student Rental, PG &amp; Hostel.</span></h1>
+                <p id="role-hero-sub" class="hero-sub">Verify 3D ULPIN land records, buy or sell property directly without brokers, and book budget-wise student rentals, PGs, and hostels.</p>
+
+                <div id="role-hero-actions" class="hero-cta-row">
+                  <button class="btn btn-hero-primary" data-goto="find-housing" type="button">
+                    <i data-lucide="building-2"></i><span>Find Rental / PG / Hostel</span>
+                  </button>
+                  <button class="btn btn-hero-glass" data-goto="land-records" type="button">
+                    <i data-lucide="shield-check"></i><span>Verify ULPIN Vault</span>
+                  </button>
+                </div>
+
+                <div class="hero-trust-pills">
+                  <div class="hero-trust-pill">
+                    <i data-lucide="box"></i>
+                    <span>3D ULPIN parcel inspection &amp; QR digital certificates</span>
+                  </div>
+                  <div class="hero-trust-pill">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span>Priority PG, rental &amp; hostel ranking by budget and facilities</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT RADIAL SERVICE CONSTELLATION -->
+              <div class="hero-radial-hub" aria-label="3DULPIN Platform Modules">
+                <div class="hub-ring hub-ring-outer"></div>
+                <div class="hub-ring hub-ring-inner"></div>
+                <button class="hub-core" data-goto="overview" type="button" title="3DULPIN Core">
+                  <i data-lucide="box"></i>
+                  <span>3DULPIN</span>
+                </button>
+                <button class="hub-node hub-node-top" data-goto="land-records" type="button">
+                  <span class="hub-node-icon"><i data-lucide="file-check-2"></i></span>
+                  <span>ULPIN Land Vault</span>
+                </button>
+                <button class="hub-node hub-node-tr" data-goto="buy-sell-land" type="button">
+                  <span class="hub-node-icon"><i data-lucide="landmark"></i></span>
+                  <span>Buy &amp; Sell Direct</span>
+                </button>
+                <button class="hub-node hub-node-left" data-goto="map-3d" type="button">
+                  <span class="hub-node-icon"><i data-lucide="layers"></i></span>
+                  <span>3D Parcel CAD</span>
+                </button>
+                <button class="hub-node hub-node-br" data-goto="find-housing" type="button">
+                  <span class="hub-node-icon"><i data-lucide="building-2"></i></span>
+                  <span>PG &amp; Hostels</span>
+                </button>
+                <button class="hub-node hub-node-bottom" data-goto="bookings" type="button">
+                  <span class="hub-node-icon"><i data-lucide="receipt"></i></span>
+                  <span>Digital Receipts</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- EDITORIAL SPLIT ABOUT / PROBLEM STATEMENT SECTION -->
+          <section class="portal-about" aria-label="Problem Statement and Project Aim">
+            <div class="portal-about-inner">
+              <div class="portal-about-hero">
+                <figure class="portal-about-media">
+                  <img src="/static/images/housing/room_luxury_suite.jpg" alt="3DULPIN Verified Student Rental, PG &amp; Land Registry Platform" />
+                </figure>
+                <div class="portal-about-copy">
+                  <span class="section-eyebrow">Project Aim</span>
+                  <h2>Solving real-world land &amp; student rental challenges</h2>
+                  <p>3DULPIN replaces fragmented paper land records and opaque PG searches with 3D ULPIN verification, direct owner listings, and smart student rental, PG, and hostel matching.</p>
+                  <button class="editorial-link-btn" data-goto="land-records" type="button">
+                    <span>Explore ULPIN Land Vault</span>
+                    <i data-lucide="arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="portal-about-features">
+                <article class="about-feature-col">
+                  <h3>1. Digital Land Records &amp; Vault</h3>
+                  <p>Store and verify land records using 14-character 3DULPIN IDs, 3D parcel views, and QR digital certificates.</p>
+                </article>
+                <article class="about-feature-col">
+                  <h3>2. Direct Property Market</h3>
+                  <p>Buy and sell land or houses across Karnataka directly with owners and zero middleman fees.</p>
+                </article>
+                <article class="about-feature-col">
+                  <h3>3. 3D Student Rental, PG &amp; Hostel</h3>
+                  <p>Compare rooms, rentals, PGs, and hostels by priority facilities, 3D models, and verified receipts.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- TINTED OVERVIEW METRICS & 3D PREVIEW BAND -->
+          <div class="overview-snapshot-band">
+            <div class="overview-snapshot-inner">
+              <div class="section-heading">
+                <span class="section-eyebrow">Live Workspace Snapshot</span>
+                <h2>Your land &amp; housing overview</h2>
+                <p>Track active ULPIN records, verified listings, student bookings, and explore the Angadi College 3D model.</p>
+              </div>
+
+              <!-- STAT CARDS (One clear action per card) -->
+              <div class="stats-grid">
+                <article class="card stat-card">
+                  <div class="stat-top">
+                    <span class="stat-label">Active Listings</span>
+                    <div class="stat-icon teal"><i data-lucide="layers"></i></div>
+                  </div>
+                  <div class="stat-value" id="stat-listings">0</div>
+                  <p class="stat-note" id="stat-listings-sub">0 Land Records · 0 Rooms/PGs</p>
+                  <button class="card-action-link" data-goto="land-records" type="button">
+                    Browse Listings <i data-lucide="arrow-right"></i>
+                  </button>
+                </article>
+
+                <article class="card stat-card">
+                  <div class="stat-top">
+                    <span class="stat-label">My Bookings</span>
+                    <div class="stat-icon indigo"><i data-lucide="calendar-check"></i></div>
+                  </div>
+                  <div class="stat-value" id="stat-bookings">0</div>
+                  <p class="stat-note">Confirmed online · Zero offline deposits</p>
+                  <button class="card-action-link" data-goto="bookings" type="button">
+                    View Bookings <i data-lucide="arrow-right"></i>
+                  </button>
+                </article>
+
+                <article class="card stat-card">
+                  <div class="stat-top">
+                    <span class="stat-label">Saved Items</span>
+                    <div class="stat-icon amber"><i data-lucide="bookmark"></i></div>
+                  </div>
+                  <div class="stat-value" id="stat-saved">0</div>
+                  <p class="stat-note">Bookmarked lands, PGs &amp; hostels</p>
+                  <button class="card-action-link" data-goto="map-3d" type="button">
+                    Explore on 3D Map <i data-lucide="arrow-right"></i>
+                  </button>
+                </article>
+              </div>
+
+              <!-- OVERVIEW LOWER GRID: RECENT ACTIVITY + MINI 3D MAP PREVIEW -->
+              <div class="overview-grid">
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3>Recent Activity</h3>
+                      <p class="muted-sm">Your latest actions across 3Dulpin</p>
+                    </div>
+                    <button id="refresh-overview-btn" class="icon-btn" type="button" title="Refresh">
+                      <i data-lucide="refresh-cw"></i>
+                    </button>
+                  </div>
+                  <div id="recent-activity-list" class="activity-list">
+                    <div class="empty-state-sm">No activity yet. Start by adding a land record or searching student housing.</div>
+                  </div>
+                </article>
+
+                <article class="card">
+                  <div class="card-header">
+                    <div>
+                      <h3>Mini 3D Campus &amp; Map Preview</h3>
+                      <p class="muted-sm">Featuring Angadi College 3D Showcase <span class="demo-pill">DEMO</span></p>
+                    </div>
+                    <button class="btn btn-sm btn-teal" data-goto="map-3d" type="button">Open 3D Map</button>
+                  </div>
+                  <div class="mini-3d-wrap">
+                    <canvas id="overview-mini-3d" class="mini-3d-canvas"></canvas>
+                    <div class="mini-3d-overlay">
+                      <span>Angadi College · 4 Floors · 145,000 sq ft</span>
+                      <button id="preview-angadi-btn" class="btn btn-xs btn-glass" type="button">Inspect 3D Model</button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. ULPIN DIGITAL LAND VAULT & CERTIFICATES ==================== -->
+        <section id="view-land-records" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">ULPIN Land Vault</span>
+              <h1>Digital Land Records &amp; ULPIN Vault</h1>
+              <p class="muted">Verify any ULPIN to inspect its 3D land/house model &amp; Digital Certificate, or store your own ULPIN records privately.</p>
+            </div>
+            <button id="toggle-add-ulpin-btn" class="btn btn-teal" type="button">
+              <i data-lucide="plus"></i><span>Add / Store My ULPIN Record</span>
+            </button>
+          </div>
+
+          <!-- COLLAPSIBLE: STORE DIGITAL LAND RECORD BY ULPIN (NO SELLING) -->
+          <div id="add-ulpin-panel" class="card hidden" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div>
+                <h3>Store Land / House Record Digitally (ULPIN Vault)</h3>
+                <p class="muted-sm">Digitize your land or house under your personal ULPIN vault with 3D model &amp; downloadable Digital Certificate (not listed for sale).</p>
+              </div>
+              <button id="close-add-ulpin-btn" class="icon-btn" type="button"><i data-lucide="x"></i></button>
+            </div>
+            <form id="create-land-form" class="form-grid">
+              <div class="field">
+                <label for="land-title">Property / Land Title *</label>
+                <input id="land-title" type="text" required placeholder="e.g. Deshmukh Family Residence" />
+              </div>
+              <div class="field">
+                <label for="land-type">Category *</label>
+                <select id="land-type">
+                  <option value="Residential">Residential Land</option>
+                  <option value="House">House / Building</option>
+                  <option value="Commercial">Commercial Land</option>
+                  <option value="Agricultural">Agricultural Land</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="land-ulpin">ULPIN (14-char, or blank to auto-generate)</label>
+                <input id="land-ulpin" type="text" maxlength="14" placeholder="e.g. KA29BLG0000021" />
+              </div>
+              <div class="field">
+                <label for="land-survey">Survey / CTS Number *</label>
+                <input id="land-survey" type="text" placeholder="e.g. SY-142/3A" />
+              </div>
+              <div class="field">
+                <label for="land-area">Total Area *</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="land-area" type="number" step="0.01" min="0.01" required placeholder="2400" />
+                  <select id="land-area-unit" style="max-width:110px;">
+                    <option value="sq ft">sq ft</option>
+                    <option value="acres">acres</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="land-floors">Floors (for 3D Model)</label>
+                <input id="land-floors" type="number" min="1" max="15" value="2" />
+              </div>
+              <div class="field">
+                <label for="land-city">District / City *</label>
+                <input id="land-city" type="text" required value="Belagavi" />
+              </div>
+              <div class="field">
+                <label for="land-pin">PIN Code *</label>
+                <input id="land-pin" type="text" required value="590009" />
+              </div>
+              <div class="field">
+                <label for="land-contact-name">Registered Owner Name *</label>
+                <input id="land-contact-name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="land-contact-phone">Owner Phone *</label>
+                <input id="land-contact-phone" type="tel" required placeholder="9845000002" />
+              </div>
+              <details class="span-2 optional-details">
+                <summary>Optional: Village, Taluka, Map Coordinates &amp; Documents</summary>
+                <div class="form-grid" style="margin-top: 12px;">
+                  <div class="field">
+                    <label for="land-address">Village / Locality</label>
+                    <input id="land-address" type="text" placeholder="e.g. Savagaon Road" />
+                  </div>
+                  <div class="field">
+                    <label for="land-prev-owner">Previous Holder (for History)</label>
+                    <input id="land-prev-owner" type="text" placeholder="Optional" />
+                  </div>
+                  <div class="field">
+                    <label for="land-lat">Latitude</label>
+                    <input id="land-lat" type="number" step="any" value="15.8145" />
+                  </div>
+                  <div class="field">
+                    <label for="land-lng">Longitude</label>
+                    <input id="land-lng" type="number" step="any" value="74.4885" />
+                  </div>
+                  <div class="field span-2 inline-actions">
+                    <button id="land-pick-pin-btn" class="btn btn-outline btn-sm" type="button"><i data-lucide="map-pin"></i><span>Pick on Map</span></button>
+                    <button id="land-geocode-btn" class="btn btn-outline btn-sm" type="button"><i data-lucide="locate-fixed"></i><span>Auto-Locate</span></button>
+                  </div>
+                  <div class="field"><label for="land-photos">Property Photos</label><input id="land-photos" type="file" accept="image/*" multiple /></div>
+                  <div class="field"><label for="land-docs">Digital Deeds / RTC</label><input id="land-docs" type="file" accept=".pdf,image/*" multiple /></div>
+                  <div class="field span-2"><label for="land-description">Description</label><textarea id="land-description" rows="2"></textarea></div>
+                </div>
+              </details>
+              <div class="field span-2">
+                <button id="land-submit-btn" class="btn btn-teal" type="submit">
+                  <i data-lucide="shield-check"></i><span>Save Digital Record &amp; Generate Certificate</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ULPIN VERIFIER & DIGITAL CERTIFICATE VIEWER -->
+          <div class="card ulpin-verifier-card" style="margin-bottom: 20px;">
+            <div class="card-header">
+              <div>
+                <span class="pill pill-best">VERIFIED ULPIN VAULT · DIGITAL CERTIFICATES</span>
+                <h3 style="margin-top: 6px;">Verify Any Land or House by ULPIN</h3>
+                <p class="muted-sm">Enter a 14-char ULPIN to inspect its Digital Certificate, view 3D parcel/house, or save it to your personal vault.</p>
+              </div>
+              <select id="sample-ulpin-select" style="max-width: 240px;" aria-label="Quick select ULPIN">
+                <option value="">Quick Select Verified ULPIN...</option>
+                <option value="KA29BLG0000001">KA29BLG0000001 · Savagaon Plot</option>
+                <option value="KA29BLG0000002">KA29BLG0000002 · Angadi Commercial</option>
+                <option value="KA29BLG0000003">KA29BLG0000003 · Tilakwadi Duplex</option>
+                <option value="KA29BLG0000004">KA29BLG0000004 · Savagaon Farm</option>
+                <option value="KA29BLG0000005">KA29BLG0000005 · Udyambag Plot</option>
+                <option value="KA29BLG0000006">KA29BLG0000006 · Mandoli Site</option>
+                <option value="KA29BLG0000007">KA29BLG0000007 · Hindwadi Villa</option>
+                <option value="KA29BLG0000008">KA29BLG0000008 · Benakanahalli Farm</option>
+                <option value="KA29BLG0000009">KA29BLG0000009 · Angadi Nagar</option>
+                <option value="KA29BLG0000010">KA29BLG0000010 · Peeranwadi Retail</option>
+                <option value="KA29BLG0000011">KA29BLG0000011 · Savagaon Enclave</option>
+                <option value="KA29BLG0000012">KA29BLG0000012 · Mandoli House</option>
+                <option value="KA29BLG0000013">KA29BLG0000013 · Sulga Orchard</option>
+                <option value="KA29BLG0000014">KA29BLG0000014 · Machhe Commercial</option>
+                <option value="KA29BLG0000015">KA29BLG0000015 · Tilakwadi East</option>
+                <option value="KA29BLG0000016">KA29BLG0000016 · Shahapur House</option>
+                <option value="KA29BLG0000017">KA29BLG0000017 · Vadgaon Farm</option>
+                <option value="KA29BLG0000018">KA29BLG0000018 · Camp Heritage Villa</option>
+                <option value="KA29BLG0000019">KA29BLG0000019 · Khasbagh Arcade</option>
+                <option value="KA29BLG0000020">KA29BLG0000020 · Bhagyanagar Home</option>
+              </select>
+            </div>
+            <form id="ulpin-lookup-form" class="map-search-group">
+              <input id="ulpin-lookup-input" type="text" placeholder="Enter 14-char ULPIN (e.g. KA29BLG0000001) or Survey #..." />
+              <button class="btn btn-indigo" type="submit">
+                <i data-lucide="shield-check"></i><span>Verify ULPIN &amp; View Certificate</span>
+              </button>
+            </form>
+            <div id="ulpin-result-panel" class="ulpin-result-panel hidden"></div>
+          </div>
+
+          <!-- DIGITAL LAND VAULT -->
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header">
+              <div>
+                <h3>ULPIN Digital Land Vault</h3>
+                <p class="muted-sm">Browse verified Karnataka ULPIN land &amp; house records alongside your private vault entries.</p>
+              </div>
+              <span class="chip" id="my-vault-count">0 Records</span>
+            </div>
+            <form id="land-filter-form" class="filter-bar" style="box-shadow:none;border:none;padding:0;margin-top:10px;">
+              <div class="filter-field grow">
+                <label for="land-filter-q">Filter Vault (ULPIN, Title, Survey #)</label>
+                <input id="land-filter-q" type="text" placeholder="Filter by ULPIN, Survey #, or District..." />
+              </div>
+              <div class="filter-field">
+                <label for="land-filter-type">Type</label>
+                <select id="land-filter-type">
+                  <option value="All">All Types</option>
+                  <option value="Land">Land</option>
+                  <option value="House">House</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="land-filter-scope">Show</label>
+                <select id="land-filter-scope">
+                  <option value="all">All Registered Records</option>
+                  <option value="mine">Only My Added / Claimed</option>
+                </select>
+              </div>
+              <div class="filter-actions">
+                <button class="btn btn-teal" type="submit"><i data-lucide="filter"></i><span>Filter</span></button>
+                <button id="land-filter-reset" class="btn btn-outline" type="button">Reset</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="land-records-grid" class="cards-grid"></div>
+        </section>
+
+        <!-- ==================== 3. SEPARATE PROPERTY BUY & SELL MARKETPLACE (KARNATAKA, NO ULPIN) ==================== -->
+        <section id="view-buy-sell-land" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">Direct Marketplace</span>
+              <h1>Buy &amp; Sell Land / House (Across Karnataka)</h1>
+              <p class="muted">Browse verified Karnataka plots &amp; houses (Bengaluru, Mysuru, Hubballi, Mangaluru, Shivamogga, Udupi) with direct Buy Now, Owner Contact &amp; 3D View.</p>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab active" data-land-tab="browse" type="button">Browse &amp; Buy Properties</button>
+            <button class="subtab" data-land-tab="post" type="button">Post Land / House for Sale</button>
+            <button class="subtab" data-land-tab="mine" type="button">My Listings, Purchases &amp; Inquiries</button>
+          </div>
+
+          <!-- TAB A: BROWSE & BUY PROPERTIES FOR SALE -->
+          <div id="land-tab-browse">
+            <form id="sale-filter-form" class="card filter-bar" style="margin-bottom: 18px;">
+              <div class="filter-field grow">
+                <label for="sale-filter-q">Search Property or Karnataka City</label>
+                <input id="sale-filter-q" type="text" placeholder="e.g. Bengaluru, Mysuru, Hubballi, Mangaluru, Villa..." />
+              </div>
+              <div class="filter-field">
+                <label for="sale-filter-type">Type</label>
+                <select id="sale-filter-type">
+                  <option value="All">All (Land &amp; House)</option>
+                  <option value="Land">Land</option>
+                  <option value="House">House</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="sale-filter-max-price">Max Price (Rs)</label>
+                <input id="sale-filter-max-price" type="number" min="0" placeholder="Any" />
+              </div>
+              <div class="filter-actions">
+                <button class="btn btn-teal" type="submit"><i data-lucide="search"></i><span>Search</span></button>
+                <button id="sale-filter-reset" class="btn btn-outline" type="button">Reset</button>
+              </div>
+            </form>
+            <div id="sale-listings-grid" class="cards-grid"></div>
+          </div>
+
+          <!-- TAB B: POST LAND / HOUSE FOR SALE (NO ULPIN FIELD) -->
+          <div id="land-tab-post" class="card hidden">
+            <form id="create-sale-form" class="form-grid">
+              <div class="form-section-title">Publish Karnataka Land or House Directly for Sale (No ULPIN Needed · Zero Brokers)</div>
+
+              <div class="field">
+                <label for="sale-title">Property Title *</label>
+                <input id="sale-title" type="text" required placeholder="e.g. Whitefield Corner Villa Plot or Vijayanagara Duplex" />
+              </div>
+              <div class="field">
+                <label for="sale-type">Property Type *</label>
+                <select id="sale-type">
+                  <option value="Land">Land</option>
+                  <option value="House">House</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sale-price">Expected Selling Price (Rs) *</label>
+                <input id="sale-price" type="number" min="1" required placeholder="e.g. 4800000" />
+              </div>
+              <div class="field">
+                <label for="sale-area">Area *</label>
+                <div style="display:flex;gap:8px;">
+                  <input id="sale-area" type="number" step="0.01" min="0.01" required placeholder="e.g. 2400" />
+                  <select id="sale-area-unit" style="max-width:110px;">
+                    <option value="sq ft">sq ft</option>
+                    <option value="acres">acres</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sale-floors">Floors (for 3D View)</label>
+                <input id="sale-floors" type="number" min="1" max="15" value="2" />
+              </div>
+              <div class="field">
+                <label for="sale-city">Karnataka City / District *</label>
+                <input id="sale-city" type="text" required value="Bengaluru" placeholder="e.g. Bengaluru, Mysuru, Hubballi, Mangaluru..." />
+              </div>
+              <div class="field">
+                <label for="sale-address">Locality / Street Address *</label>
+                <input id="sale-address" type="text" required placeholder="e.g. ITPL Main Road, Whitefield" />
+              </div>
+              <div class="field">
+                <label for="sale-pin">PIN Code *</label>
+                <input id="sale-pin" type="text" required value="560066" />
+              </div>
+              <div class="field">
+                <label for="sale-contact-name">Owner Name *</label>
+                <input id="sale-contact-name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="sale-contact-phone">Owner Phone *</label>
+                <input id="sale-contact-phone" type="tel" required placeholder="Direct contact number" />
+              </div>
+              <div class="field span-2">
+                <label for="sale-photos">Property Photos</label>
+                <input id="sale-photos" type="file" accept="image/*" multiple />
+              </div>
+              <div class="field span-2">
+                <label for="sale-description">Property Description</label>
+                <textarea id="sale-description" rows="2" placeholder="Road width, surroundings, amenities..."></textarea>
+              </div>
+              <div class="field span-2">
+                <button id="sale-submit-btn" class="btn btn-teal" type="submit">
+                  <i data-lucide="upload-cloud"></i><span>Publish Property to Marketplace</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- TAB C: MY SALE LISTINGS, PURCHASES & INQUIRIES -->
+          <div id="land-tab-mine" class="hidden">
+            <div class="overview-grid">
+              <div class="card">
+                <div class="card-header"><h3>My Active Sale Listings</h3></div>
+                <div id="my-lands-list" class="stack-list"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3>Purchased / Reserved Properties</h3></div>
+                <div id="my-purchases-list" class="stack-list"></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:16px;">
+              <div class="card-header"><h3>Direct Property Inquiries</h3></div>
+              <div id="inquiries-list" class="stack-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. FIND PG / HOSTEL ==================== -->
+        <section id="view-find-housing" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">Student Accommodation</span>
+              <h1>Find Student Room, PG &amp; Hostel</h1>
+              <p class="muted">Smart-ranked by priority, facilities, budget fit, distance, and rating. Zero brokers, zero offline deposits.</p>
+            </div>
+            <button id="toggle-add-housing-btn" class="btn btn-indigo" type="button">
+              <i data-lucide="plus"></i><span>Owner: Add Room / PG / Hostel</span>
+            </button>
+          </div>
+
+          <!-- OWNER ADD ACCOMMODATION PANEL (COLLAPSIBLE) -->
+          <div id="add-housing-panel" class="card hidden" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <div>
+                <h3>Publish Room, PG, or Hostel Listing</h3>
+                <p class="muted-sm">Photos are uploaded to Supabase Storage. All bookings use Razorpay with zero offline deposits.</p>
+              </div>
+              <button id="close-add-housing-btn" class="icon-btn" type="button"><i data-lucide="x"></i></button>
+            </div>
+
+            <form id="create-housing-form" class="form-grid">
+              <div class="field">
+                <label for="acc-title">Listing Title *</label>
+                <input id="acc-title" type="text" required placeholder="e.g. GreenView Student PG near Angadi College" />
+              </div>
+              <div class="field">
+                <label for="acc-type">Accommodation Type *</label>
+                <select id="acc-type">
+                  <option value="PG">PG</option>
+                  <option value="Hostel">Hostel</option>
+                  <option value="Room">Room</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="acc-rent">Monthly Rent (Rs) *</label>
+                <input id="acc-rent" type="number" min="100" required placeholder="e.g. 2400" />
+              </div>
+              <div class="field">
+                <label for="acc-floors">Building Floors *</label>
+                <input id="acc-floors" type="number" min="1" max="20" value="3" required />
+              </div>
+              <div class="field">
+                <label for="acc-beds">Available Beds / Rooms *</label>
+                <input id="acc-beds" type="number" min="1" value="4" required />
+              </div>
+              <div class="field">
+                <label for="acc-rating">Initial Rating (1-5)</label>
+                <input id="acc-rating" type="number" min="1" max="5" step="0.1" value="4.5" />
+              </div>
+
+              <div class="field span-2">
+                <label>Available Facilities (Used for Smart Ranking &amp; 3D Room Model)</label>
+                <div class="facility-checks" id="acc-facilities-checks">
+                  <label class="check-pill"><input type="checkbox" value="WiFi" checked /><span>WiFi</span></label>
+                  <label class="check-pill"><input type="checkbox" value="Food" checked /><span>Food</span></label>
+                  <label class="check-pill"><input type="checkbox" value="AC" /><span>AC</span></label>
+                  <label class="check-pill"><input type="checkbox" value="Laundry" /><span>Laundry</span></label>
+                  <label class="check-pill"><input type="checkbox" value="Security" checked /><span>Security</span></label>
+                  <label class="check-pill"><input type="checkbox" value="Water" checked /><span>24/7 Water</span></label>
+                  <label class="check-pill"><input type="checkbox" value="Parking" /><span>Parking</span></label>
+                </div>
+              </div>
+
+              <div class="field span-2">
+                <label for="acc-address">Address *</label>
+                <input id="acc-address" type="text" required placeholder="e.g. Savagaon Road, Near College Gate" />
+              </div>
+              <div class="field">
+                <label for="acc-city">City *</label>
+                <input id="acc-city" type="text" required placeholder="Belagavi" />
+              </div>
+              <div class="field">
+                <label for="acc-pin">PIN Code *</label>
+                <input id="acc-pin" type="text" required placeholder="590009" />
+              </div>
+              <div class="field">
+                <label for="acc-lat">Latitude *</label>
+                <input id="acc-lat" type="number" step="any" required placeholder="15.8140" />
+              </div>
+              <div class="field">
+                <label for="acc-lng">Longitude *</label>
+                <input id="acc-lng" type="number" step="any" required placeholder="74.4882" />
+              </div>
+
+              <div class="field span-2 inline-actions">
+                <button id="acc-pick-pin-btn" class="btn btn-outline" type="button">
+                  <i data-lucide="map-pin"></i><span>Pick Pin on Map</span>
+                </button>
+                <button id="acc-geocode-btn" class="btn btn-outline" type="button">
+                  <i data-lucide="locate-fixed"></i><span>Auto-Locate from Address/PIN</span>
+                </button>
+              </div>
+
+              <div class="field">
+                <label for="acc-owner-name">Owner Name *</label>
+                <input id="acc-owner-name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="acc-owner-phone">Owner Phone *</label>
+                <input id="acc-owner-phone" type="tel" required />
+              </div>
+              <div class="field span-2">
+                <label for="acc-photos">Room / Building Photos (Supabase Storage)</label>
+                <input id="acc-photos" type="file" accept="image/*" multiple />
+              </div>
+              <div class="field span-2">
+                <label for="acc-description">Room Details &amp; House Rules</label>
+                <textarea id="acc-description" rows="2" placeholder="Sharing details, curfew-free, study desk included..."></textarea>
+              </div>
+              <div class="field span-2">
+                <button id="acc-submit-btn" class="btn btn-teal" type="submit">
+                  <i data-lucide="upload-cloud"></i><span>Publish Listing</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- STUDENT BUDGET DRAG SLIDER, PRIORITY MODE & FACILITIES (4 ROOMS PER BUDGET) -->
+          <div class="card budget-bar" style="margin-bottom: 18px;">
+            <div class="budget-header">
+              <div>
+                <span class="budget-title">Selected Exact Budget: <strong id="budget-slider-display">All Budgets (32 Rooms)</strong></span>
+                <p class="muted-sm">Choose a budget (4 distinct PGs/Rooms/Hostels per budget) and pick your Priority + Facilities (rated up to 5.0).</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="housing-priority-mode" style="min-width:200px;width:auto;" aria-label="Ranking Priority">
+                  <option value="balanced" selected>Priority: Balanced</option>
+                  <option value="facilities">Priority: Best Facilities</option>
+                  <option value="budget">Priority: Lowest Rent</option>
+                  <option value="distance">Priority: Closest to AITM</option>
+                  <option value="rating">Priority: Highest Rating</option>
+                </select>
+                <select id="housing-budget-mode" style="min-width:205px;width:auto;">
+                  <option value="exact" selected>Exact Budget (4 Rooms)</option>
+                  <option value="max">Up to Max Budget</option>
+                </select>
+              </div>
+            </div>
+
+            <input
+              type="range"
+              id="housing-budget-slider"
+              min="1500"
+              max="5000"
+              step="500"
+              value="3000"
+              class="budget-slider"
+              aria-label="Select exact monthly budget from 1500 to 5000"
+            />
+
+            <div class="budget-pills-bar" style="margin-bottom:10px;">
+              <button type="button" class="chip-btn" data-budget-preset="1500">Rs 1,500</button>
+              <button type="button" class="chip-btn" data-budget-preset="2000">Rs 2,000</button>
+              <button type="button" class="chip-btn" data-budget-preset="2500">Rs 2,500</button>
+              <button type="button" class="chip-btn" data-budget-preset="3000">Rs 3,000</button>
+              <button type="button" class="chip-btn" data-budget-preset="3500">Rs 3,500</button>
+              <button type="button" class="chip-btn" data-budget-preset="4000">Rs 4,000</button>
+              <button type="button" class="chip-btn" data-budget-preset="4500">Rs 4,500</button>
+              <button type="button" class="chip-btn" data-budget-preset="5000">Rs 5,000</button>
+              <button type="button" class="chip-btn active" data-budget-preset="">All (32)</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+              <span class="muted-sm" style="font-weight:700;">Facility Priority (Max 5.0):</span>
+              <div class="facility-checks" id="search-priority-facilities">
+                <label class="check-pill"><input type="checkbox" value="WiFi" checked /><span>WiFi</span></label>
+                <label class="check-pill"><input type="checkbox" value="Mess" checked /><span>Food/Mess</span></label>
+                <label class="check-pill"><input type="checkbox" value="AC" /><span>AC</span></label>
+                <label class="check-pill"><input type="checkbox" value="Laundry" /><span>Laundry</span></label>
+                <label class="check-pill"><input type="checkbox" value="CCTV" /><span>CCTV</span></label>
+                <label class="check-pill"><input type="checkbox" value="Water" checked /><span>Water</span></label>
+                <label class="check-pill"><input type="checkbox" value="Parking" /><span>Parking</span></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDENT SEARCH BAR -->
+          <form id="housing-search-form" class="card filter-bar">
+            <div class="filter-field grow">
+              <label for="housing-q">Location / PIN / Locality (e.g. Savagaon)</label>
+              <input id="housing-q" type="text" placeholder="e.g. Savagaon, Udyambag, Tilakwadi, 590009..." />
+            </div>
+            <div class="filter-field">
+              <label for="housing-budget">Exact Budget (Rs/mo)</label>
+              <input id="housing-budget" type="number" min="0" value="" placeholder="e.g. 2000" />
+            </div>
+            <div class="filter-field">
+              <label for="housing-type">Type</label>
+              <select id="housing-type">
+                <option value="All">All (Room/PG/Hostel)</option>
+                <option value="Room">Room</option>
+                <option value="PG">PG</option>
+                <option value="Hostel">Hostel</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="housing-radius">Radius: <span id="housing-radius-val">15</span> km</label>
+              <input id="housing-radius" type="range" min="1" max="25" value="15" />
+            </div>
+            <div class="filter-actions">
+              <button id="housing-gps-btn" class="btn btn-outline" type="button" title="Use my current location">
+                <i data-lucide="crosshair"></i><span>My Location</span>
+              </button>
+              <button class="btn btn-teal" type="submit">
+                <i data-lucide="search"></i><span>Search Rooms</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- SPLIT VIEW: LISTING CARDS (IMAGE UP, DETAILS DOWN) + LOCATION ROUTE MAP -->
+          <div class="housing-split">
+            <div class="housing-results-col">
+              <div class="results-meta-bar">
+                <span id="housing-results-count">0 matching listings</span>
+                <span class="ai-pill"><i data-lucide="award"></i> Smart Priority Match Ranking</span>
+              </div>
+              <div id="housing-results-list" class="stack-list"></div>
+            </div>
+            <div class="housing-map-col card">
+              <div class="card-header">
+                <div>
+                  <span class="pill pill-best" style="margin-bottom:4px;">DIRECT ROUTE &amp; LOCATION MAP</span>
+                  <h3 id="housing-route-title">Angadi College to Select a room</h3>
+                  <span id="housing-route-sub" class="muted-sm">Click "Route &amp; Distance" on any room to draw the route line &amp; open Google Maps</span>
+                </div>
+                <a id="housing-gmaps-link" class="btn btn-xs btn-indigo" href="https://www.google.com/maps/dir/?api=1&origin=Angadi+Institute+of+Technology+and+Management,Savagaon+Road,Belagavi&destination=Savagaon+Road,Belagavi" target="_blank" rel="noopener">
+                  <span>Open Google Maps ↗</span>
+                </a>
+              </div>
+              <div id="selected-room-route-box" class="route-info-box hidden"></div>
+              <div id="housing-inline-map" class="inline-3d-map"></div>
+              <div class="nearby-places-bar" id="nearby-places-bar">
+                <span class="muted-sm">Quick Locality Filter:</span>
+                <button type="button" class="chip-btn" data-locality-filter="Savagaon">Savagaon</button>
+                <button type="button" class="chip-btn" data-locality-filter="Udyambag">Udyambag</button>
+                <button type="button" class="chip-btn" data-locality-filter="Mandoli">Mandoli</button>
+                <button type="button" class="chip-btn" data-locality-filter="Tilakwadi">Tilakwadi</button>
+                <button type="button" class="chip-btn" data-locality-filter="">All Areas</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. FULL 3D MAP ==================== -->
+        <section id="view-map-3d" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">3D Geospatial Explorer</span>
+              <h1>Interactive 3D Property &amp; Housing Map</h1>
+              <p class="muted">Fly to any city or PIN code in 3D with extruded buildings, live radius filter, and the Angadi College 3D Campus Demo.</p>
+            </div>
+          </div>
+
+          <div class="card map-controls-bar">
+            <form id="map-fly-form" class="map-search-group">
+              <input id="map-location-input" type="text" placeholder="Enter city, area or PIN code (e.g. 590009, Belagavi)..." />
+              <button class="btn btn-teal" type="submit"><i data-lucide="navigation"></i><span>Fly in 3D</span></button>
+            </form>
+
+            <div class="map-tools-group">
+              <button id="map-detect-gps-btn" class="btn btn-outline" type="button">
+                <i data-lucide="crosshair"></i><span>Detect My Location</span>
+              </button>
+              <label class="radius-control">
+                <span>Radius: <strong id="map-radius-val">10</strong> km</span>
+                <input id="map-radius-slider" type="range" min="1" max="25" value="10" />
+              </label>
+              <button id="fly-angadi-demo-btn" class="btn btn-indigo" type="button">
+                <i data-lucide="graduation-cap"></i><span>Angadi College 3D Demo</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="map-stage-wrap card">
+            <div id="main-3d-map" class="main-3d-map"></div>
+
+            <!-- Floating Angadi College Demo Card -->
+            <div class="map-demo-badge-card">
+              <div class="demo-header">
+                <span class="demo-pill">DEMO</span>
+                <strong>Angadi College: 3D Showcase</strong>
+              </div>
+              <p>Real extruded campus building footprint (Savagaon Rd, Belagavi).</p>
+              <div class="demo-metrics">
+                <span><strong>Area:</strong> 145,000 sq ft</span>
+                <span><strong>Floors:</strong> 4 Floors (16.5m)</span>
+              </div>
+              <button id="open-angadi-3d-viewer-btn" class="btn btn-sm btn-teal btn-full" type="button">
+                <i data-lucide="box"></i><span>Open 3D Building Model</span>
+              </button>
+            </div>
+
+            <!-- Map Legend -->
+            <div class="map-legend">
+              <span><i class="dot teal"></i> Room / PG / Hostel</span>
+              <span><i class="dot indigo"></i> Land / House (ULPIN)</span>
+              <span><i class="dot amber"></i> Angadi College (Demo)</span>
+            </div>
+
+            <!-- Selected Room Route & Distance Box on Full 3D Map -->
+            <div id="fullmap-route-box" class="fullmap-route-box hidden"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. MY BOOKINGS ==================== -->
+        <section id="view-bookings" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">Reservations</span>
+              <h1>My Bookings</h1>
+              <p class="muted">Confirmed student bookings &amp; owner reservations. Download official PDF receipts anytime.</p>
+            </div>
+          </div>
+          <div id="bookings-list" class="cards-grid"></div>
+        </section>
+
+        <!-- ==================== 7. PAYMENTS & RECEIPTS ==================== -->
+        <section id="view-payments" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">Payment Ledger</span>
+              <h1>Payments &amp; Receipts</h1>
+              <p class="muted">Verified Razorpay Test Mode transactions. Zero offline cash deposits.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div id="payments-table-wrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 8. PROFILE ==================== -->
+        <section id="view-profile" class="view-section">
+          <div class="page-head">
+            <div>
+              <span class="section-eyebrow">Account Settings</span>
+              <h1>Account Profile</h1>
+              <p class="muted">Manage your 3Dulpin role, contact information, and default location.</p>
+            </div>
+          </div>
+
+          <div class="card profile-card">
+            <form id="profile-form" class="form-grid">
+              <div class="field">
+                <label for="prof-name">Full Name *</label>
+                <input id="prof-name" type="text" required />
+              </div>
+              <div class="field">
+                <label for="prof-email">Email (Supabase Verified)</label>
+                <input id="prof-email" type="email" disabled />
+              </div>
+              <div class="field">
+                <label for="prof-role">Account Role *</label>
+                <select id="prof-role">
+                  <option value="Student">Student</option>
+                  <option value="Land Owner">Land Owner</option>
+                  <option value="PG Owner">PG Owner</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="prof-phone">Phone Number</label>
+                <input id="prof-phone" type="tel" placeholder="9876543210" />
+              </div>
+              <div class="field">
+                <label for="prof-city">City</label>
+                <input id="prof-city" type="text" placeholder="Belagavi" />
+              </div>
+              <div class="field">
+                <label for="prof-pin">PIN Code</label>
+                <input id="prof-pin" type="text" placeholder="590009" />
+              </div>
+              <div class="field span-2">
+                <button id="profile-save-btn" class="btn btn-teal" type="submit">
+                  <i data-lucide="save"></i><span>Save Profile Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="site-legal-footer portal-footer">
+        <div class="portal-footer-inner">
+          <div class="portal-footer-brand">
+            <span class="portal-footer-mark"><i data-lucide="box"></i></span>
+            <span class="portal-footer-name">3D<span>ulpin</span></span>
+          </div>
+          <p class="portal-footer-tagline">Unified 3D Land Record Verification &amp; 3D Student Rental, PG &amp; Hostel Platform across Karnataka</p>
+          <div class="site-legal-links">
+            <span>&copy; 2026 3Dulpin &bull; <strong>Powered by Quantum Coders</strong></span>
+            <span>&middot;</span>
+            <a href="/privacy">Privacy Policy</a>
+            <span>&middot;</span>
+            <a href="/terms">Terms &amp; Conditions</a>
+          </div>
+          <p class="portal-footer-note">Informational 3D academic prototype. Verified portal summaries &amp; test-mode receipts are for demonstration only.</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 1: 3D BUILDING / ROOM / PG / HOSTEL VISUALIZER ==================== -->
+  <div id="viewer-3d-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-3d-card">
+      <div class="modal-header">
+        <div>
+          <span id="v3d-badge" class="demo-pill">3D MODEL</span>
+          <h3 id="v3d-title">Interactive 3D Building &amp; Room</h3>
+          <p id="v3d-subtitle" class="muted-sm">Drag to orbit · Scroll to zoom</p>
+        </div>
+        <button id="v3d-close-btn" class="icon-btn" type="button"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="v3d-toolbar">
+        <div class="btn-group" id="v3d-mode-group">
+          <button class="btn btn-sm btn-teal" data-v3d-mode="exterior" type="button">
+            <i data-lucide="building"></i><span>Building Exterior</span>
+          </button>
+          <button class="btn btn-sm btn-outline" data-v3d-mode="interior" type="button">
+            <i data-lucide="bed-double"></i><span>3D Room / PG Cutaway</span>
+          </button>
+        </div>
+
+        <div class="btn-group">
+          <button id="v3d-floor-down" class="btn btn-sm btn-outline" type="button">- Floor</button>
+          <span id="v3d-floor-label" class="floor-indicator">Floor 1</span>
+          <button id="v3d-floor-up" class="btn btn-sm btn-outline" type="button">+ Floor</button>
+        </div>
+
+        <div class="btn-group">
+          <button id="v3d-explode-btn" class="btn btn-sm btn-outline" type="button" title="Separate building floors vertically">
+            <i data-lucide="layers"></i><span>Explode Floors</span>
+          </button>
+          <button id="v3d-daynight-btn" class="btn btn-sm btn-outline" type="button">
+            <i data-lucide="sun"></i><span>Day / Night</span>
+          </button>
+          <button id="v3d-autorotate-btn" class="btn btn-sm btn-outline active" type="button">
+            <i data-lucide="rotate-cw"></i><span>Auto-Rotate</span>
+          </button>
+          <button id="v3d-reset-btn" class="btn btn-sm btn-outline" type="button" title="Reset camera angle">
+            <i data-lucide="compass"></i><span>Reset View</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="v3d-canvas-stage">
+        <canvas id="building-3d-canvas"></canvas>
+        <div id="v3d-specs-overlay" class="v3d-specs-overlay"></div>
+        <div id="v3d-arch-tag" class="v3d-arch-tag">Architectural 3D Model</div>
+        <div class="v3d-controls-hint">Drag to Orbit 360° · Scroll to Zoom · Switch Exterior / Cutaway</div>
+      </div>
+
+      <div id="v3d-facilities-bar" class="v3d-facilities-bar"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CONTACT LAND OWNER ==================== -->
+  <div id="contact-seller-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Contact Land Owner (No Brokers)</h3>
+        <button class="icon-btn modal-close" data-close="contact-seller-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div id="contact-seller-info" class="info-box"></div>
+      <form id="contact-seller-form" class="auth-form" style="margin-top: 12px;">
+        <input type="hidden" id="inq-land-id" />
+        <div class="field">
+          <label for="inq-phone">Your Phone (Optional)</label>
+          <input id="inq-phone" type="tel" class="input-plain" placeholder="9876543210" />
+        </div>
+        <div class="field">
+          <label for="inq-message">Short Note (Optional)</label>
+          <input id="inq-message" type="text" class="input-plain" value="Interested in this 3DULPIN land record. Please connect directly." />
+        </div>
+        <button class="btn btn-teal btn-full" type="submit">Send Direct Owner Inquiry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2B: BUY LAND / HOUSE PROPERTY ==================== -->
+  <div id="buy-property-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Buy / Reserve Property Directly</h3>
+        <button class="icon-btn modal-close" data-close="buy-property-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div class="zero-deposit-banner">
+        <i data-lucide="shield-check"></i>
+        <span><strong>Zero Brokerage Guarantee:</strong> Direct owner-to-buyer marketplace transfer (Demo Escrow Mode). Verify official title deeds before legal execution.</span>
+      </div>
+      <div id="buy-property-summary" class="info-box" style="margin-top: 12px;"></div>
+      <form id="buy-property-form" class="auth-form" style="margin-top: 12px;">
+        <input type="hidden" id="buy-listing-id" />
+        <div class="field">
+          <label for="buy-purchase-type">Purchase Option *</label>
+          <select id="buy-purchase-type" class="input-plain">
+            <option value="Full Purchase (Escrow Demo)">Direct Full Purchase (100% Escrow)</option>
+            <option value="Reserve Token (10% Booking Token)">Reserve with 10% Token Amount</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="buy-payment-method">Payment Method</label>
+          <select id="buy-payment-method" class="input-plain">
+            <option value="Razorpay Demo (UPI / Card / NetBanking)">Razorpay Demo (UPI / Card / NetBanking)</option>
+            <option value="Bank RTGS / NEFT Escrow">Bank RTGS / NEFT Escrow (Direct Demo)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="buy-buyer-phone">Your Contact Phone *</label>
+          <input id="buy-buyer-phone" type="tel" class="input-plain" required placeholder="9876543210" />
+        </div>
+        <button id="buy-confirm-btn" class="btn btn-teal btn-full" type="submit">
+          <i data-lucide="credit-card"></i><span>Proceed to Razorpay Demo / Escrow</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: LAND DETAILS & OWNER HISTORY ==================== -->
+  <div id="land-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xl">
+      <div class="modal-header">
+        <h3 id="land-detail-title">Digital Land Record Certificate</h3>
+        <button class="icon-btn modal-close" data-close="land-detail-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div id="land-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: BOOKING & RAZORPAY CHECKOUT ==================== -->
+  <div id="booking-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Book Room / PG / Hostel</h3>
+        <button class="icon-btn modal-close" data-close="booking-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div class="zero-deposit-banner">
+        <i data-lucide="shield-check"></i>
+        <span><strong>Zero Offline Deposit Protection:</strong> Pay securely via Razorpay. Never pay cash deposits offline.</span>
+      </div>
+      <div id="booking-summary-box" class="info-box" style="margin-top: 12px;"></div>
+      <form id="booking-checkout-form" class="auth-form" style="margin-top: 12px;">
+        <input type="hidden" id="book-acc-id" />
+        <div class="field-row">
+          <div class="field">
+            <label for="book-move-in">Move-in Date *</label>
+            <input id="book-move-in" type="date" class="input-plain" required />
+          </div>
+          <div class="field">
+            <label for="book-months">Duration (Months) *</label>
+            <select id="book-months" class="input-plain">
+              <option value="1">1 Month</option>
+              <option value="3">3 Months</option>
+              <option value="6">6 Months</option>
+              <option value="11">11 Months</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="book-phone">Student Contact Phone *</label>
+          <input id="book-phone" type="tel" class="input-plain" required placeholder="9876543210" />
+        </div>
+        <div class="booking-total-row">
+          <span>Total Payable Online</span>
+          <strong id="book-total-amount">Rs 0</strong>
+        </div>
+        <button id="book-pay-btn" class="btn btn-teal btn-full" type="submit">
+          <i data-lucide="credit-card"></i><span>Pay Securely with Razorpay (Test Mode)</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: MAP PIN PICKER ==================== -->
+  <div id="pin-picker-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Click Anywhere on Map to Drop Location Pin</h3>
+          <p class="muted-sm" id="pin-picker-coords">Click the map to select latitude &amp; longitude</p>
+        </div>
+        <button class="icon-btn modal-close" data-close="pin-picker-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div id="pin-picker-map" class="pin-picker-map"></div>
+      <div class="modal-footer-end">
+        <button id="pin-picker-confirm" class="btn btn-teal" type="button">Confirm Pin Location</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: FULL ROOM PHOTO LIGHTBOX ==================== -->
+  <div id="photo-lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg photo-lightbox-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="photo-lightbox-title">Room / PG Interior Photo</h3>
+          <p id="photo-lightbox-sub" class="muted-sm">Full uncropped interior photograph</p>
+        </div>
+        <button class="icon-btn modal-close" data-close="photo-lightbox-modal" type="button"><i data-lucide="x"></i></button>
+      </div>
+      <div class="photo-lightbox-frame">
+        <img id="photo-lightbox-img" src="" alt="Full Room Photo" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: RAZORPAY DEMO CHECKOUT ==================== -->
+  <div id="razorpay-demo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card rzp-demo-card">
+      <div class="rzp-demo-header">
+        <div>
+          <span class="rzp-demo-badge">RAZORPAY TEST DEMO</span>
+          <h3 id="rzp-demo-merchant">3Dulpin Payments</h3>
+          <p id="rzp-demo-desc" class="rzp-demo-sub">Secure Student Housing &amp; Land Booking</p>
+        </div>
+        <div class="rzp-demo-amt-wrap">
+          <strong id="rzp-demo-amount">Rs 0</strong>
+          <button class="icon-btn modal-close rzp-demo-close" data-close="razorpay-demo-modal" type="button" aria-label="Close checkout">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="rzp-demo-body">
+        <div class="rzp-demo-meta">
+          <span>Order Ref: <code id="rzp-demo-order-id">order_demo_123</code></span>
+          <span>Account: <strong id="rzp-demo-contact">-</strong></span>
+        </div>
+
+        <div class="rzp-demo-methods" role="tablist" aria-label="Demo payment method">
+          <button type="button" class="rzp-method-tab active" data-rzp-method="UPI">UPI / QR</button>
+          <button type="button" class="rzp-method-tab" data-rzp-method="Card">Card</button>
+          <button type="button" class="rzp-method-tab" data-rzp-method="NetBanking">NetBanking</button>
+        </div>
+
+        <div id="rzp-pane-UPI" class="rzp-method-pane">
+          <label for="rzp-upi-input" class="muted-sm" style="display:block;margin-bottom:4px;">Test UPI ID (Instant Demo Success)</label>
+          <input id="rzp-upi-input" type="text" class="input-plain" value="success@razorpay" />
+        </div>
+
+        <div id="rzp-pane-Card" class="rzp-method-pane hidden">
+          <label class="muted-sm" style="display:block;margin-bottom:4px;">Test Visa Card (No real charge)</label>
+          <input type="text" class="input-plain" value="4111 •••• •••• 1111 · Exp 12/28 · CVV 123" readonly />
+        </div>
+
+        <div id="rzp-pane-NetBanking" class="rzp-method-pane hidden">
+          <label for="rzp-bank-select" class="muted-sm" style="display:block;margin-bottom:4px;">Select Test Bank</label>
+          <select id="rzp-bank-select" class="input-plain">
+            <option value="SBI">State Bank of India (Test)</option>
+            <option value="HDFC">HDFC Bank (Test)</option>
+            <option value="ICICI">ICICI Bank (Test)</option>
+            <option value="Canara">Canara Bank (Test)</option>
+          </select>
+        </div>
+
+        <button id="rzp-demo-pay-btn" class="btn btn-teal btn-full" type="button" style="margin-top:14px;">
+          <i data-lucide="shield-check"></i><span>Pay Now (Razorpay Demo)</span>
+        </button>
+        <p class="muted-sm" style="text-align:center;margin-top:8px;">Simulated test-mode gateway for academic demo. No real money is debited.</p>
+      </div>
+    </div>
+  </div>
+
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      var bar = document.getElementById("scroll-progress-bar");
+      var topBtn = document.getElementById("back-to-top-btn");
+      function updateScrollUI() {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar) bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + "%";
+        if (topBtn) topBtn.classList.toggle("visible", window.scrollY > 180);
+      }
+      window.addEventListener("scroll", updateScrollUI, { passive: true });
+      if (topBtn) {
+        topBtn.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      updateScrollUI();
+    })();
+  </script>
+
+  <script src="/static/js/three-realistic.js?v=50" defer></script>
+  <script src="/static/js/three-building.js?v=54" defer></script>
+  <script src="/static/js/map-3d.js?v=48" defer></script>
+  <script type="module" src="/static/js/dashboard.js?v=57"></script>
+</body>
+</html>

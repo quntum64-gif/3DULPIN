@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3DULPIN | QR Record Verification</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e6e1d9;
+      color: #1c1916;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .v-card {
+      width: 100%;
+      max-width: 720px;
+      background: #f3eee7;
+      border: 1px solid #cfc5b6;
+      border-radius: 10px;
+      padding: 26px;
+      box-shadow: 0 12px 32px rgba(24, 23, 21, 0.08);
+    }
+    .v-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #d7cec0;
+      flex-wrap: wrap;
+    }
+    .v-brand { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: #aa6d1b; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 1.45rem; }
+    .v-sub { margin: 4px 0 0; font-size: 0.86rem; color: #61584f; }
+    .v-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+    .v-badge.verified { background: #efe0c3; color: #664109; border-color: #d4b47a; }
+    .v-badge.rejected { background: #f1d8d8; color: #8c2c2c; border-color: #d49e9e; }
+    .v-badge.pending { background: #f3e2cc; color: #8c4f16; border-color: #d6b180; }
+    .v-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .v-item {
+      background: #e9e2d8;
+      border: 1px solid #d5ccbe;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+    .v-item small {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6b6258;
+      margin-bottom: 3px;
+    }
+    .v-item strong { font-size: 0.9rem; word-break: break-word; }
+    .v-qr-row {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #d7cec0;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .v-qr-img {
+      width: 104px;
+      height: 104px;
+      border: 1px solid #c6bba9;
+      border-radius: 6px;
+      background: #f9f6f0;
+      padding: 4px;
+    }
+    .v-hash {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      background: #e3dcd1;
+      border: 1px solid #cfc5b6;
+      border-radius: 5px;
+      padding: 4px 8px;
+      display: inline-block;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .v-foot {
+      margin-top: 18px;
+      font-size: 0.76rem;
+      color: #6b6258;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .v-link {
+      color: #8a5611;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .v-link:hover { text-decoration: underline; }
+    @media (max-width: 580px) {
+      .v-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="v-card">
+    {% if not land %}
+      <div class="v-head">
+        <div>
+          <div class="v-brand">3DULPIN QR Verification</div>
+          <h1>Record Not Found</h1>
+          <p class="v-sub">No digital land record matched ULPIN <strong>{{ ulpin }}</strong>.</p>
+        </div>
+        <span class="v-badge rejected">Unverified</span>
+      </div>
+      <div class="v-foot">
+        <span>This certificate QR code is not registered in 3DULPIN.</span>
+        <a class="v-link" href="/">Return to 3DULPIN</a>
+      </div>
+    {% else %}
+      {% set st = (land.status or 'Pending') %}
+      {% set st_cls = 'verified' if st == 'Verified' else ('rejected' if st in ('Rejected', 'Disputed') else 'pending') %}
+      {% set st_label = 'Approved / Verified' if st == 'Verified' else st %}
+      <div class="v-head">
+        <div>
+          <div class="v-brand">3DULPIN QR Verification</div>
+          <h1>{{ land.ulpin }}</h1>
+          <p class="v-sub">{{ land.title or 'Digital Land Record' }}{% if land.isDemo %} &middot; Sample Academic Record{% endif %}</p>
+        </div>
+        <span class="v-badge {{ st_cls }}">{{ st_label }}</span>
+      </div>
+
+      <section class="v-grid" aria-label="Certificate details">
+        <div class="v-item">
+          <small>Certificate Number</small>
+          <strong>{{ land.certificateNo or '-' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Property / Land Type</small>
+          <strong>{{ land.propertyType or 'Land' }} &middot; {{ land.landType or '-' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Survey / Hissa No.</small>
+          <strong>{{ land.surveyNumber or '-' }} / {{ land.hissa or '-' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Khata / RTC Year</small>
+          <strong>{{ land.khataNumber or '-' }} / {{ land.rtcYear or '-' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Area</small>
+          <strong>{{ land.area or 0 }} {{ land.areaUnit or 'sq ft' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Location</small>
+          <strong>{{ land.village or land.locality or '-' }}, {{ land.taluka or '-' }}, {{ land.district or '-' }}</strong>
+        </div>
+        <div class="v-item">
+          <small>Ownership Transfers</small>
+          <strong>{{ history_count }} recorded</strong>
+        </div>
+        <div class="v-item">
+          <small>Last Updated</small>
+          <strong>{{ (land.updatedAt or land.createdAt or '-')[:10] }}</strong>
+        </div>
+      </section>
+
+      <div class="v-qr-row">
+        <img class="v-qr-img" src="/api/lands/{{ land.ulpin }}/qr" alt="QR Code for {{ land.ulpin }}" />
+        <div>
+          <small style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#6b6258;">Digital Integrity Hash</small><br/>
+          <span class="v-hash">{{ land.digitalSignatureHash or 'SHA256:UNAVAILABLE' }}</span>
+          <p class="v-sub" style="margin-top:6px;">Read-only verification view backed by live 3DULPIN database status. Private contact details are redacted.</p>
+        </div>
+      </div>
+
+      <div class="v-foot">
+        <span>3DULPIN Academic Project &middot; Powered by Quantum Coders</span>
+        <a class="v-link" href="/">Open 3DULPIN Portal</a>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

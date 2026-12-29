@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: 3dulpin
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: 3dulpin-media
+      - key: SUPABASE_MEDIA_BUCKET
+        value: 3dulpin-media
+      - key: SUPABASE_DOCS_BUCKET
+        value: 3dulpin-documents
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ENABLE_DEMO_SEED
+        value: "false"
+      - key: ADMIN_LOGIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: MAPBOX_ACCESS_TOKEN
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false

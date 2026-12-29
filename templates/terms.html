@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms and Conditions | 3Dulpin</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=45" />
+</head>
+<body class="app-body">
+  <div id="scroll-progress-bar" class="scroll-progress-bar" aria-hidden="true"></div>
+
+  <header class="legal-topbar">
+    <div class="legal-topbar-inner">
+      <a href="/" class="brand-lockup" style="text-decoration:none;color:inherit;">
+        <div class="brand-mark" style="color:#fff;font-weight:800;">3D</div>
+        <div>
+          <span class="brand-name">3Dulpin</span>
+          <span class="brand-sub">Land Records &amp; Student Housing</span>
+        </div>
+      </a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/" class="btn btn-outline btn-sm">Home / Sign In</a>
+        <a href="/dashboard" class="btn btn-teal btn-sm">Dashboard</a>
+        <a href="/privacy" class="btn btn-outline btn-sm">Privacy Policy</a>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 920px; margin: 0 auto; padding: 8px 20px 60px;">
+    <article class="card" style="padding: 30px 34px;">
+      <span class="section-eyebrow">Legal Documentation</span>
+      <h1 style="margin: 4px 0 8px;">Terms and Conditions</h1>
+      <p class="muted-sm" style="margin-bottom: 22px;">Last updated: December 8, 2026 | Applies to 3Dulpin</p>
+
+      <h3>1. Platform Scope &amp; Non-Government Notice</h3>
+      <p class="muted">3Dulpin is a digital land record management and student accommodation discovery software platform. Registered ULPIN identifiers, downloadable PDF record summaries, and interactive 3D parcel models are platform-generated digital summaries and do not constitute official government-certified land titles or Bhoomi/ROR legal instruments.</p>
+
+      <h3 style="margin-top:20px;">2. Independent Legal Verification</h3>
+      <p class="muted">Users buying, selling, or reserving land or residential properties across Karnataka must independently verify original ownership deeds, encumbrance certificates, and official revenue records prior to completing any legal conveyance or monetary transfer.</p>
+
+      <h3 style="margin-top:20px;">3. 3D Models &amp; Campus Showcase</h3>
+      <p class="muted">Interactive 3D property exteriors, room cutaways, soil cross-sections, and the Angadi Institute of Technology and Management campus model represent architectural demonstration layouts unless actual surveyed CAD dimensions are supplied by the owner.</p>
+
+      <h3 style="margin-top:20px;">4. Student Housing Bookings</h3>
+      <p class="muted">Accommodation listings display owner-supplied rent, facility availability, and priority match scores. Bookings processed through test-mode checkout or direct inquiry require direct confirmation with the verified PG, Room, or Hostel owner.</p>
+
+      <h3 style="margin-top:20px;">5. Acceptable Use</h3>
+      <p class="muted">Users agree not to submit fraudulent ownership records, impersonate registered land holders, or scrape platform data. Platform administrators reserve the right to remove inaccurate or abusive listings.</p>
+    </article>
+
+    <footer class="site-legal-footer" style="margin-top:24px;">
+      <span>&copy; 2026 3Dulpin | <strong>Powered by Quantum Coders</strong></span>
+      <div class="site-legal-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+      </div>
+    </footer>
+  </main>
+
+  <button id="back-to-top-btn" class="back-to-top-btn" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <script>
+    (function(){
+      var bar = document.getElementById("scroll-progress-bar");
+      var topBtn = document.getElementById("back-to-top-btn");
+      function onScroll(){
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        if (bar) bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + "%";
+        if (topBtn) topBtn.classList.toggle("visible", window.scrollY > 180);
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      topBtn && topBtn.addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

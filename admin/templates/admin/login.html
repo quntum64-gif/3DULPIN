@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3DULPIN Admin | Secure Sign In</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/static/css/admin.css?v=9" />
+</head>
+<body class="admin-login-body">
+  <header class="admin-login-topbar">
+    <div class="admin-brand">
+      <div class="admin-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div>
+        <div class="admin-brand-title">3DULPIN <span>ADMIN</span></div>
+        <div class="admin-brand-sub">RESTRICTED GOVERNANCE CONSOLE</div>
+      </div>
+    </div>
+    <div class="admin-login-top-actions">
+      <a href="/" class="admin-btn admin-btn-ghost">User Portal</a>
+    </div>
+  </header>
+
+  <main class="admin-login-main">
+    <section class="admin-login-card" aria-labelledby="admin-login-title">
+      <div class="admin-security-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>RBAC &amp; Rate-Limited Session</span>
+      </div>
+      <h1 id="admin-login-title">Admin Sign In</h1>
+      <p class="admin-muted">Sign in with your authorized 3DULPIN admin credentials to verify land parcels, moderate listings, and inspect audit logs.</p>
+
+      <div id="admin-login-error" class="admin-alert admin-alert-error hidden" role="alert"></div>
+
+      <form id="admin-login-form" class="admin-form" novalidate>
+        <div class="admin-field">
+          <label for="admin-email">Admin Email</label>
+          <input id="admin-email" type="email" autocomplete="username" placeholder="admin@domain.com" required />
+        </div>
+
+        <div class="admin-field">
+          <label for="admin-password">Password</label>
+          <div class="admin-password-wrap">
+            <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
+            <button id="admin-toggle-pwd" class="admin-pwd-eye" type="button" aria-label="Show password">Show</button>
+          </div>
+        </div>
+
+        <button id="admin-login-submit" class="admin-btn admin-btn-primary admin-btn-full" type="submit">
+          <span>Sign In to Admin Console</span>
+        </button>
+      </form>
+
+      <div class="admin-login-footer">
+        <span>Protected by Supabase Auth / Server RBAC · Public admin signup disabled</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      document.getElementById("admin-toggle-pwd")?.addEventListener("click", (e) => {
+        const inp = document.getElementById("admin-password");
+        const isPwd = inp.type === "password";
+        inp.type = isPwd ? "text" : "password";
+        e.currentTarget.textContent = isPwd ? "Hide" : "Show";
+      });
+
+      const form = document.getElementById("admin-login-form");
+      const errBox = document.getElementById("admin-login-error");
+      const btn = document.getElementById("admin-login-submit");
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.classList.add("hidden");
+        const email = document.getElementById("admin-email").value.trim();
+        const password = document.getElementById("admin-password").value;
+        if (!email || !password) {
+          errBox.textContent = "Please enter both admin email and password.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+        btn.disabled = true;
+        btn.querySelector("span").textContent = "Verifying...";
+        try {
+          const res = await fetch("/api/admin/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.error || `Admin authentication failed (HTTP ${res.status}).`);
+          }
+          if (data.token) {
+            sessionStorage.setItem("3dulpin_admin_token", data.token);
+          }
+          window.location.href = "/admin/dashboard";
+        } catch (err) {
+          errBox.textContent = err.message || "Authentication failed.";
+          errBox.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.querySelector("span").textContent = "Sign In to Admin Console";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
