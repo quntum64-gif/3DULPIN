@@ -8,8 +8,8 @@ import {
   logoutUser,
   navigateTo,
   uploadFilesToStorage,
-} from "./supabase-client.js?v=55";
-import { apiRequest, downloadAuthenticatedPdf } from "./api-client.js?v=55";
+} from "./supabase-client.js?v=56";
+import { apiRequest, downloadAuthenticatedPdf } from "./api-client.js?v=56";
 
 const state = {
   publicConfig: null,
@@ -1399,14 +1399,24 @@ onReady(async () => {
     const uid = user.id || user.uid || user.email;
     if (bootInFlight || bootedUserId === uid) return;
     bootInFlight = true;
+    // Kick off both requests immediately in parallel, but unlock the dashboard shell right away
+    // once session is verified instead of trapping users on "Verifying your 3Dulpin session..."
+    const profileReq = loadProfile();
+    const summaryReq = loadDashboardSummary();
     try {
-      await Promise.all([loadProfile(), loadDashboardSummary()]);
+      await profileReq;
       bootedUserId = uid;
       document.getElementById("auth-gate").classList.add("hidden");
       document.getElementById("app-shell").classList.remove("hidden");
+      summaryReq.catch((err) => {
+        showToast(err.message || "Could not load dashboard summary.", "error");
+      });
     } catch (err) {
+      // Only api-client.js redirects on real HTTP 401; never trap user on spinner forever
+      document.getElementById("auth-gate").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
       showToast(err.message || "Could not load dashboard.", "error");
-      // Only api-client.js redirects on real HTTP 401; do not wipe session on transient 500/network errors
+      summaryReq.catch(() => {});
     } finally {
       bootInFlight = false;
     }

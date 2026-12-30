@@ -12,8 +12,8 @@ import {
   getAuthMode,
   navigateTo,
   friendlyAuthError,
-} from "./supabase-client.js?v=55";
-import { apiRequest } from "./api-client.js?v=55";
+} from "./supabase-client.js?v=56";
+import { apiRequest } from "./api-client.js?v=56";
 
 let authReady = false;
 let initPromise = null;

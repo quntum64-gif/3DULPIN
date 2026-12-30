@@ -5,11 +5,20 @@
  */
 
 const LOCAL_SESSION_KEY = "3dulpin_local_session";
+const PUBLIC_CFG_CACHE_KEY = "3dulpin_public_cfg_v1";
 
 let appConfig = null;
 let apiBase = "";
 let supabase = null;
 let authMode = "local"; // "supabase" | "local"
+let sdkPromise = null;
+
+function preloadSupabaseSdk() {
+  if (!sdkPromise) {
+    sdkPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  }
+  return sdkPromise;
+}
 
 export function apiUrl(path) {
   return `${apiBase}${path}`;
@@ -18,8 +27,21 @@ export function apiUrl(path) {
 export async function loadPublicConfig() {
   if (appConfig) return appConfig;
 
+  // Instant reuse of public config cached during login so / -> /dashboard skips a round-trip
+  try {
+    const raw = sessionStorage.getItem(PUBLIC_CFG_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.cfg && parsed.origin === window.location.origin) {
+        apiBase = parsed.apiBase || "";
+        appConfig = parsed.cfg;
+        return appConfig;
+      }
+    }
+  } catch (_) {}
+
   const candidates = [""];
-  if (window.location.port !== "5000") {
+  if (window.location.port !== "5000" && (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost")) {
     candidates.push("http://127.0.0.1:5000", "http://localhost:5000");
   }
 
@@ -30,6 +52,12 @@ export async function loadPublicConfig() {
       if (res.ok) {
         apiBase = base;
         appConfig = await res.json();
+        try {
+          sessionStorage.setItem(
+            PUBLIC_CFG_CACHE_KEY,
+            JSON.stringify({ origin: window.location.origin, apiBase, cfg: appConfig })
+          );
+        } catch (_) {}
         return appConfig;
       }
       lastStatus = `HTTP ${res.status}`;
@@ -44,6 +72,8 @@ export async function loadPublicConfig() {
 }
 
 export async function initSupabaseClient() {
+  // Fetch public config and Supabase ESM SDK in parallel (cuts cold auth boot time in half)
+  const sdkLoad = preloadSupabaseSdk().catch(() => null);
   const cfg = await loadPublicConfig();
   const useSupabase = Boolean(cfg.supabaseConfigured && cfg.supabaseStatus?.initialized);
 
@@ -52,9 +82,8 @@ export async function initSupabaseClient() {
     return { ready: true, mode: "local", config: cfg };
   }
 
-  const { createClient } = await import(
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-  );
+  const mod = (await sdkLoad) || (await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"));
+  const { createClient } = mod;
 
   supabase = createClient(cfg.supabase.url, cfg.supabase.anonKey, {
     auth: {
