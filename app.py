@@ -27,7 +27,7 @@ def create_app() -> Flask:
     app.config["SESSION_COOKIE_HTTPONLY"] = Config.SESSION_COOKIE_HTTPONLY
     app.config["SESSION_COOKIE_SAMESITE"] = Config.SESSION_COOKIE_SAMESITE
     app.config["SESSION_COOKIE_SECURE"] = Config.SESSION_COOKIE_SECURE
-    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 31536000 if Config.IS_PRODUCTION else 0
     app.config["TEMPLATES_AUTO_RELOAD"] = not Config.IS_PRODUCTION
     if Config.CORS_ORIGINS:
         CORS(app, resources={r"/api/*": {"origins": Config.CORS_ORIGINS}}, supports_credentials=True)
@@ -42,6 +42,8 @@ def create_app() -> Flask:
         if not Config.IS_PRODUCTION:
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
             response.headers["Pragma"] = "no-cache"
+        elif request.path.startswith(("/static/", "/admin/static/")) and response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return response
 
     init_supabase()
@@ -67,6 +69,8 @@ def create_app() -> Flask:
     def _seo_ctx(path: str = "/") -> dict:
         base = _site_url()
         clean_path = path if path.startswith("/") else f"/{path}"
+        pub_cfg = Config.public_config()
+        pub_cfg["supabaseStatus"] = supabase_status()
         return {
             "custom_domain": Config.CUSTOM_DOMAIN,
             "app_base_url": Config.APP_BASE_URL,
@@ -74,6 +78,7 @@ def create_app() -> Flask:
             "canonical_url": f"{base}{clean_path}",
             "og_image_url": f"{base}/static/images/login_hero_parcel.jpg",
             "google_site_verification": Config.GOOGLE_SITE_VERIFICATION,
+            "public_config_json": pub_cfg,
         }
 
     @app.get("/")

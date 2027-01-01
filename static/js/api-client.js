@@ -2,7 +2,7 @@
  * Authenticated API client wrapping fetch with Supabase / local Bearer token & PDF downloads.
  */
 
-import { apiUrl, getFreshAccessToken, logoutUser, navigateTo } from "./supabase-client.js?v=56";
+import { apiUrl, getFreshAccessToken, logoutUser, navigateTo } from "./supabase-client.js?v=57";
 
 export async function apiRequest(path, options = {}) {
   const token = await getFreshAccessToken();

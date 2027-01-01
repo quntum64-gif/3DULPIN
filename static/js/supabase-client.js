@@ -27,6 +27,19 @@ export function apiUrl(path) {
 export async function loadPublicConfig() {
   if (appConfig) return appConfig;
 
+  // Instant 0ms boot from server-inlined safe public config (eliminates /api/public-config round-trip)
+  if (typeof window !== "undefined" && window.__3DULPIN_PUBLIC_CONFIG__) {
+    apiBase = "";
+    appConfig = window.__3DULPIN_PUBLIC_CONFIG__;
+    try {
+      sessionStorage.setItem(
+        PUBLIC_CFG_CACHE_KEY,
+        JSON.stringify({ origin: window.location.origin, apiBase, cfg: appConfig })
+      );
+    } catch (_) {}
+    return appConfig;
+  }
+
   // Instant reuse of public config cached during login so / -> /dashboard skips a round-trip
   try {
     const raw = sessionStorage.getItem(PUBLIC_CFG_CACHE_KEY);

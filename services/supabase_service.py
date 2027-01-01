@@ -1,6 +1,7 @@
 """Supabase initialization, Auth verification & DB adapter with automatic Local Store fallback."""
 
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from functools import wraps
@@ -184,8 +185,10 @@ def is_supabase_ready() -> bool:
 
 
 def _prewarm_supabase_cache() -> None:
-    """Warm JWKS key cache and dashboard listing caches in background after startup."""
+    """Warm JWKS key cache and dashboard listing caches gently after server starts serving."""
     try:
+        # Yield CPU briefly so Render /api/health and the first user page load respond instantly
+        time.sleep(2.5)
         if not _supabase_initialized:
             return
         jwks = _get_jwks_client()

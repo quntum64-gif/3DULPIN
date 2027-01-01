@@ -8,8 +8,8 @@ import {
   logoutUser,
   navigateTo,
   uploadFilesToStorage,
-} from "./supabase-client.js?v=56";
-import { apiRequest, downloadAuthenticatedPdf } from "./api-client.js?v=56";
+} from "./supabase-client.js?v=57";
+import { apiRequest, downloadAuthenticatedPdf } from "./api-client.js?v=57";
 
 const state = {
   publicConfig: null,
