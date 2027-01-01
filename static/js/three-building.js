@@ -328,7 +328,14 @@
     const item = modalSession.item;
     if (!item) return;
 
-    const isLand = Boolean(item.surveyNumber || item.propertyType === "Land");
+    const propMeta = `${item.propertyType || ""} ${item.landType || ""}`;
+    const isLand = Boolean(
+      !item.isAngadiDemo && (
+        item.propertyType === "Land" ||
+        (item.surveyNumber && item.propertyType !== "House") ||
+        (/\b(land|farm|agri|agricultural)\b/i.test(propMeta) && item.propertyType !== "House")
+      )
+    );
     const floorLabel = document.getElementById("v3d-floor-label");
     if (floorLabel) {
       floorLabel.textContent = isLand
@@ -336,6 +343,15 @@
           ? "Soil Strata"
           : "Plot Boundary"
         : `Floor ${modalSession.currentFloor} / ${modalSession.maxFloors}`;
+    }
+
+    // Hide Floor / Explode controls for Land & Farm plots; keep for Houses, PGs, Hostels, Rooms & Campus
+    document.getElementById("v3d-floor-down")?.classList.toggle("hidden", isLand);
+    document.getElementById("v3d-floor-up")?.classList.toggle("hidden", isLand);
+    document.getElementById("v3d-explode-btn")?.classList.toggle("hidden", isLand);
+    const exteriorLabel = document.querySelector('[data-v3d-mode="exterior"] span');
+    if (exteriorLabel) {
+      exteriorLabel.textContent = isLand ? "Plot Boundary" : "Building Exterior";
     }
 
     const archTag = document.getElementById("v3d-arch-tag");

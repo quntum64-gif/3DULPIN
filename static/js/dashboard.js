@@ -499,10 +499,11 @@ function renderDigitalCertificateHtml(land) {
               <span class="cert-meta-label">AREA</span>
               <div class="cert-kv-val">${escapeHtml(areaStr)}</div>
             </div>
+            ${String(land.propertyType || "Land").toLowerCase() === "house" ? `
             <div class="cert-kv-cell">
               <span class="cert-meta-label">FLOORS</span>
               <div class="cert-kv-val">${escapeHtml(String(land.floors || 1))}</div>
-            </div>
+            </div>` : ""}
             <div class="cert-kv-cell">
               <span class="cert-meta-label">LOCALITY</span>
               <div class="cert-kv-val">${escapeHtml(localityStr)}</div>
@@ -821,7 +822,7 @@ function renderSaleListingsGrid(listings) {
 
             <div class="listing-meta-chips">
               <span class="chip">${escapeHtml(item.area)} ${escapeHtml(item.areaUnit || "sq ft")}</span>
-              <span class="chip">${escapeHtml(item.floors || 1)} Floor(s)</span>
+              ${String(item.propertyType || "Land").toLowerCase() !== "land" ? `<span class="chip">${escapeHtml(item.floors || 1)} Floor(s)</span>` : ""}
               <span class="chip">${escapeHtml(item.city || "Karnataka")}${item.pinCode ? " - " + escapeHtml(item.pinCode) : ""}</span>
             </div>
 
