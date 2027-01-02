@@ -1919,12 +1919,40 @@ onReady(async () => {
   // Full 3D Map Controls
   document.getElementById("map-fly-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const q = document.getElementById("map-location-input").value.trim();
-    if (!q) return;
-    const geo = await window.geocodePlace?.(q, state.publicConfig?.mapboxToken || "");
-    if (!geo) return showToast("Location or PIN code not found.", "error");
-    ensureMainMap();
-    state.mainMap?.flyTo(geo.lng, geo.lat, 16);
+    const inputEl = document.getElementById("map-location-input");
+    const btn = e.currentTarget?.querySelector('button[type="submit"]');
+    const labelSpan = btn?.querySelector("span");
+    const q = (inputEl?.value || "").trim();
+    if (!q) {
+      showToast("Please enter a city, area, ULPIN, or PIN code.", "error");
+      inputEl?.focus();
+      return;
+    }
+
+    if (btn) btn.disabled = true;
+    if (labelSpan) labelSpan.textContent = "Flying...";
+    try {
+      const allItems = [...(state.lands || []), ...(state.saleListings || []), ...(state.housing || [])];
+      const geo = await window.geocodePlace?.(q, state.publicConfig?.mapboxToken || "", allItems);
+      if (!geo) {
+        showToast("Location or PIN code not found. Try e.g. 590009, Belagavi, Bengaluru.", "error");
+        return;
+      }
+      ensureMainMap();
+      const targetZoom = geo.zoom || 15.5;
+      const flew = state.mainMap?.flyTo(geo.lng, geo.lat, targetZoom, geo.label || q);
+      if (!flew) {
+        showToast("3D Map is still loading. Please try again in a moment.", "error");
+        return;
+      }
+      const shortName = String(geo.label || q).split(",")[0].trim();
+      showToast(`Flying to ${shortName} in 3D...`, "success");
+    } catch (_) {
+      showToast("Unable to locate that place right now. Please try again.", "error");
+    } finally {
+      if (btn) btn.disabled = false;
+      if (labelSpan) labelSpan.textContent = "Fly in 3D";
+    }
   });
 
   document.getElementById("map-detect-gps-btn")?.addEventListener("click", () => {

@@ -318,3 +318,148 @@ def submit_review():
     _, ref = db.collection("reviews").add(review)
     review["id"] = ref.id
     return jsonify({"review": review}), 201
+
+
+# Lightweight geocoding proxy with caching & Indian PIN code fallback for "Fly in 3D"
+_GEOCODE_CACHE: dict[str, dict] = {}
+
+
+def _http_get_json(url: str, timeout: float = 5.0):
+    import json
+    import urllib.request
+
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "3DULPIN/1.0 (+https://github.com/quntum64-gif/3DULPIN)",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
+
+
+@dashboard_bp.get("/geocode")
+def geocode_location():
+    """Proxy geocoding for Fly in 3D so Nominatim User-Agent/CORS/PIN lookups work reliably."""
+    import re
+    import urllib.parse
+
+    q = str(request.args.get("q") or "").strip()[:120]
+    if not q:
+        return jsonify({"error": "Query parameter q is required."}), 400
+
+    cache_key = q.lower()
+    if cache_key in _GEOCODE_CACHE:
+        return jsonify(_GEOCODE_CACHE[cache_key])
+
+    result = None
+    is_pin = bool(re.fullmatch(r"\d{6}", q))
+
+    def _nom_lookup(params: dict, default_zoom: float = 14.5):
+        qs = urllib.parse.urlencode(params)
+        url = f"https://nominatim.openstreetmap.org/search?{qs}"
+        rows = _http_get_json(url, timeout=5.0)
+        if isinstance(rows, list) and rows:
+            top = rows[0]
+            return {
+                "lat": float(top["lat"]),
+                "lng": float(top["lon"]),
+                "label": str(top.get("display_name") or q),
+                "zoom": default_zoom,
+            }
+        return None
+
+    # 1. For 6-digit Indian PIN codes try Nominatim postalcode + Zippopotam fallback
+    if is_pin:
+        try:
+            result = _nom_lookup(
+                {"format": "json", "limit": "1", "countrycodes": "in", "postalcode": q},
+                default_zoom=14.6,
+            )
+        except Exception:
+            result = None
+        if not result:
+            try:
+                zp = _http_get_json(f"https://api.zippopotam.us/in/{q}", timeout=4.0)
+                places = zp.get("places") if isinstance(zp, dict) else None
+                if places:
+                    p = places[0]
+                    lat_v = p.get("latitude")
+                    lng_v = p.get("longitude")
+                    pname = p.get("place name") or q
+                    state = p.get("state") or ""
+                    label = ", ".join(x for x in (pname, state, q, "India") if x)
+                    if lat_v and lng_v:
+                        result = {
+                            "lat": float(lat_v),
+                            "lng": float(lng_v),
+                            "label": label,
+                            "zoom": 14.6,
+                        }
+                    else:
+                        result = _nom_lookup(
+                            {
+                                "format": "json",
+                                "limit": "1",
+                                "countrycodes": "in",
+                                "q": f"{pname}, {state}, India",
+                            },
+                            default_zoom=14.6,
+                        )
+            except Exception:
+                result = None
+
+    # 2. General search biased to India first, then global Nominatim
+    if not result:
+        try:
+            result = _nom_lookup(
+                {"format": "json", "limit": "1", "countrycodes": "in", "q": q},
+                default_zoom=15.0 if len(q.split()) >= 2 else 13.5,
+            )
+        except Exception:
+            result = None
+
+    if not result and not is_pin:
+        try:
+            result = _nom_lookup(
+                {"format": "json", "limit": "1", "q": q},
+                default_zoom=13.5,
+            )
+        except Exception:
+            result = None
+
+    # 3. Photon (Komoot) OSM fallback if Nominatim rate-limits or fails
+    if not result:
+        try:
+            ph_url = f"https://photon.komoot.io/api/?limit=1&q={urllib.parse.quote(q)}"
+            ph = _http_get_json(ph_url, timeout=5.0)
+            feats = ph.get("features") if isinstance(ph, dict) else None
+            if feats:
+                geom = feats[0].get("geometry") or {}
+                coords = geom.get("coordinates") or []
+                props = feats[0].get("properties") or {}
+                if len(coords) >= 2:
+                    label_parts = [
+                        props.get("name"),
+                        props.get("city") or props.get("county"),
+                        props.get("state"),
+                        props.get("country"),
+                    ]
+                    label = ", ".join(str(p) for p in label_parts if p) or q
+                    result = {
+                        "lng": float(coords[0]),
+                        "lat": float(coords[1]),
+                        "label": label,
+                        "zoom": 14.5 if is_pin else 13.8,
+                    }
+        except Exception:
+            result = None
+
+    if not result:
+        return jsonify({"error": "Location or PIN code not found."}), 404
+
+    if len(_GEOCODE_CACHE) >= 200:
+        _GEOCODE_CACHE.clear()
+    _GEOCODE_CACHE[cache_key] = result
+    return jsonify(result)

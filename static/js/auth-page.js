@@ -1,14 +1,12 @@
 /**
  * 3Dulpin Auth & Splash Page Controller
- * Flow: Splash/Landing -> Login or Register (Supabase Email/Google + Role) -> Dashboard
+ * Flow: Splash/Landing -> Login or Register (Supabase Email + Role) -> Dashboard
  */
 
 import {
   initSupabaseClient,
-  subscribeAuthState,
   signInEmail,
   registerEmail,
-  signInGoogle,
   getAuthMode,
   navigateTo,
   friendlyAuthError,
@@ -206,7 +204,7 @@ async function completeLoginRedirect(preloadedProfile = null) {
     }
     const data = await apiRequest("/api/auth/profile");
     if (data.needsRole || !data.profile?.role) {
-      document.getElementById("google-role-modal").classList.remove("hidden");
+      document.getElementById("google-role-modal")?.classList.remove("hidden");
       return;
     }
     await animateLoginExit();
@@ -411,27 +409,7 @@ onReady(async () => {
     if (msg) showError(msg);
   });
 
-  // Google Sign-In
-  document.getElementById("google-signin-btn")?.addEventListener("click", async () => {
-    clearAlerts();
-    if (!authReady) {
-      const res = await initSupabaseClient();
-      authReady = res.ready;
-    }
-    try {
-      pendingNewRegistration = true;
-      await signInGoogle();
-      pendingNewRegistration = false;
-      if (getAuthMode() !== "supabase") {
-        await completeLoginRedirect();
-      }
-    } catch (err) {
-      pendingNewRegistration = false;
-      showError(friendlyAuthError(err));
-    }
-  });
-
-  // Save Role after first-time Google Sign-In
+  // Save Role when profile role completion modal is shown
   document.getElementById("google-role-save-btn")?.addEventListener("click", async () => {
     const phone = document.getElementById("google-phone").value.trim();
     try {
@@ -448,21 +426,11 @@ onReady(async () => {
     }
   });
 
-  // Require explicit login whenever landing on the login page (or complete OAuth callback if returning from Google)
+  // Require explicit login whenever landing on the login page
   try {
     localStorage.removeItem("3dulpin_local_session");
     await ensureAuthReady();
     document.getElementById("config-warning-banner")?.classList.add("hidden");
-    const isOAuthReturn =
-      window.location.hash.includes("access_token=") ||
-      window.location.search.includes("code=");
-    if (getAuthMode() === "supabase" && isOAuthReturn) {
-      subscribeAuthState(async (user) => {
-        if (user) {
-          await completeLoginRedirect();
-        }
-      });
-    }
   } catch (err) {
     showError(err.message);
   }

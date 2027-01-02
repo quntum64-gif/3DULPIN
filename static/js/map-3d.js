@@ -293,6 +293,7 @@
       this.isMapbox = false;
       this.markers = [];
       this.userMarker = null;
+      this.searchMarker = null;
       this.angadiMarker = null;
       this.userCoords = null;
       this.radiusKm = options.radiusKm || 10;
@@ -300,6 +301,7 @@
       this.selectedId = null;
       this.flat2D = Boolean(options.flat2D);
       this.ready = false;
+      this._pendingFly = null;
     }
 
     init() {
@@ -336,6 +338,11 @@
         this._add3DBuildingsAndDemo();
         if (this.itemsCache.length) {
           this.setItems(this.itemsCache);
+        }
+        if (this._pendingFly) {
+          const { lng, lat, zoom, label } = this._pendingFly;
+          this._pendingFly = null;
+          this.flyTo(lng, lat, zoom, label);
         }
       });
 
@@ -546,16 +553,52 @@
       }
     }
 
-    flyTo(lng, lat, zoom = 16.2) {
-      if (!this.map) return;
+    flyTo(lng, lat, zoom = 16.2, label = "") {
+      const nLng = Number(lng);
+      const nLat = Number(lat);
+      if (!Number.isFinite(nLng) || !Number.isFinite(nLat)) return false;
+      if (!this.map) return false;
+
+      if (!this.ready) {
+        this._pendingFly = { lng: nLng, lat: nLat, zoom, label };
+      }
+
+      try {
+        this.map.resize();
+      } catch (_) {}
+
+      if (label && this.lib) {
+        if (this.searchMarker) {
+          this.searchMarker.remove();
+          this.searchMarker = null;
+        }
+        const shortLabel = String(label).split(",")[0].trim() || "Destination";
+        const el = createCompactPinElement("#0d9488", shortLabel, true);
+        const popup = new this.lib.Popup({ offset: 24 }).setHTML(
+          `<div style="font-family:Inter,sans-serif;max-width:220px;">
+            <div style="font-weight:700;font-size:13px;color:#0f172a;margin-bottom:4px;">${escapeHtml(shortLabel)}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:4px;">${escapeHtml(label)}</div>
+            <div style="font-size:11px;color:#0f766e;font-weight:600;">${nLat.toFixed(5)}, ${nLng.toFixed(5)}</div>
+          </div>`
+        );
+        this.searchMarker = new this.lib.Marker({ element: el })
+          .setLngLat([nLng, nLat])
+          .setPopup(popup)
+          .addTo(this.map);
+        try {
+          this.searchMarker.togglePopup();
+        } catch (_) {}
+      }
+
       this.map.flyTo({
-        center: [lng, lat],
-        zoom,
+        center: [nLng, nLat],
+        zoom: Number(zoom) || 15.5,
         pitch: this.flat2D ? 0 : 58,
         bearing: this.flat2D ? 0 : -20,
         essential: true,
         duration: 1200,
       });
+      return true;
     }
 
     flyToAngadiDemo() {
@@ -730,39 +773,177 @@
     }
   }
 
-  async function geocodePlace(query, mapboxToken) {
+  // Instant built-in directory for Belagavi, Karnataka & major Indian cities/PIN codes
+  const KNOWN_PLACES = [
+    { keys: ["angadi", "aitm", "angadi college", "angadi institute"], lng: 74.4879, lat: 15.8135, zoom: 17.0, label: "Angadi College (AITM), Savagaon Rd, Belagavi" },
+    { keys: ["590009", "savagaon", "savagaon road", "bhagya nagar"], lng: 74.4890, lat: 15.8145, zoom: 15.6, label: "Savagaon Road, Belagavi 590009" },
+    { keys: ["belagavi", "belgaum", "590001", "rani chennamma", "camp"], lng: 74.4977, lat: 15.8497, zoom: 13.8, label: "Belagavi, Karnataka 590001" },
+    { keys: ["tilakwadi", "590006", "rpd", "rpd cross", "bhagyanagar"], lng: 74.5015, lat: 15.8336, zoom: 15.4, label: "Tilakwadi, Belagavi 590006" },
+    { keys: ["hindwadi", "590011", "goaves"], lng: 74.4988, lat: 15.8424, zoom: 15.4, label: "Hindwadi, Belagavi 590011" },
+    { keys: ["udyambag", "590008", "bemco"], lng: 74.4932, lat: 15.8165, zoom: 15.2, label: "Udyambag, Belagavi 590008" },
+    { keys: ["shahapur", "590003", "vadgaon", "khasbag", "590005"], lng: 74.5210, lat: 15.8405, zoom: 15.0, label: "Shahapur / Vadgaon, Belagavi 590003" },
+    { keys: ["mandoli", "mandoli road"], lng: 74.4775, lat: 15.8180, zoom: 15.2, label: "Mandoli, Belagavi 590008" },
+    { keys: ["peeranwadi", "piranwadi", "590014"], lng: 74.4810, lat: 15.7990, zoom: 15.2, label: "Peeranwadi, Belagavi 590014" },
+    { keys: ["benakanahalli", "591108"], lng: 74.4550, lat: 15.8420, zoom: 14.8, label: "Benakanahalli, Belagavi" },
+    { keys: ["hanuman nagar", "590019", "sadashivnagar", "sadashiv nagar", "590010"], lng: 74.5135, lat: 15.8750, zoom: 15.0, label: "Sadashivnagar / Hanuman Nagar, Belagavi" },
+    { keys: ["nehru nagar", "mahantesh nagar", "590016", "590017"], lng: 74.5245, lat: 15.8685, zoom: 15.0, label: "Nehru Nagar / Mahantesh Nagar, Belagavi" },
+    { keys: ["bogarves", "club road", "590002"], lng: 74.5060, lat: 15.8575, zoom: 15.4, label: "Club Road / Bogarves, Belagavi" },
+    { keys: ["gokak", "591307"], lng: 74.8239, lat: 16.1680, zoom: 13.8, label: "Gokak, Belagavi" },
+    { keys: ["nipani", "nippani", "591237"], lng: 74.3818, lat: 16.3987, zoom: 13.8, label: "Nipani, Belagavi" },
+    { keys: ["chikkodi", "chikodi", "591201"], lng: 74.5880, lat: 16.4290, zoom: 13.8, label: "Chikkodi, Belagavi" },
+    { keys: ["khanapur", "591302"], lng: 74.5082, lat: 15.6393, zoom: 13.8, label: "Khanapur, Belagavi" },
+    { keys: ["bailhongal", "591102"], lng: 74.8594, lat: 15.8147, zoom: 13.8, label: "Bailhongal, Belagavi" },
+    { keys: ["saundatti", "591126"], lng: 75.1180, lat: 15.7747, zoom: 13.8, label: "Saundatti, Belagavi" },
+    { keys: ["athani", "591304"], lng: 75.0630, lat: 16.7260, zoom: 13.8, label: "Athani, Belagavi" },
+    { keys: ["bengaluru", "bangalore", "560001", "560002"], lng: 77.5946, lat: 12.9716, zoom: 12.8, label: "Bengaluru, Karnataka" },
+    { keys: ["hubballi", "hubli", "580020", "580021", "580030", "vidyanagar"], lng: 75.1240, lat: 15.3647, zoom: 13.2, label: "Hubballi, Karnataka" },
+    { keys: ["dharwad", "580001", "580003"], lng: 75.0078, lat: 15.4589, zoom: 13.4, label: "Dharwad, Karnataka" },
+    { keys: ["mysuru", "mysore", "570001"], lng: 76.6394, lat: 12.2958, zoom: 13.0, label: "Mysuru, Karnataka" },
+    { keys: ["mangaluru", "mangalore", "575001"], lng: 74.8560, lat: 12.9141, zoom: 13.0, label: "Mangaluru, Karnataka" },
+    { keys: ["kalaburagi", "gulbarga", "585101"], lng: 76.8343, lat: 17.3297, zoom: 13.0, label: "Kalaburagi, Karnataka" },
+    { keys: ["vijayapura", "bijapur", "586101"], lng: 75.7100, lat: 16.8302, zoom: 13.2, label: "Vijayapura, Karnataka" },
+    { keys: ["ballari", "bellary", "583101"], lng: 76.9214, lat: 15.1394, zoom: 13.2, label: "Ballari, Karnataka" },
+    { keys: ["davangere", "577001"], lng: 75.9218, lat: 14.4644, zoom: 13.2, label: "Davangere, Karnataka" },
+    { keys: ["shivamogga", "shimoga", "577201"], lng: 75.5681, lat: 13.9299, zoom: 13.2, label: "Shivamogga, Karnataka" },
+    { keys: ["udupi", "manipal", "576101", "576104"], lng: 74.7421, lat: 13.3409, zoom: 13.4, label: "Udupi / Manipal, Karnataka" },
+    { keys: ["karwar", "581301"], lng: 74.1240, lat: 14.8136, zoom: 13.4, label: "Karwar, Karnataka" },
+    { keys: ["gadag", "582101"], lng: 75.6355, lat: 15.4319, zoom: 13.4, label: "Gadag, Karnataka" },
+    { keys: ["kolhapur", "416001"], lng: 74.2433, lat: 16.7050, zoom: 13.0, label: "Kolhapur, Maharashtra" },
+    { keys: ["pune", "411001"], lng: 73.8567, lat: 18.5204, zoom: 12.6, label: "Pune, Maharashtra" },
+    { keys: ["mumbai", "400001"], lng: 72.8777, lat: 19.0760, zoom: 12.4, label: "Mumbai, Maharashtra" },
+    { keys: ["goa", "panaji", "panjim", "403001"], lng: 73.8278, lat: 15.4909, zoom: 13.2, label: "Panaji, Goa" },
+    { keys: ["hyderabad", "500001"], lng: 78.4867, lat: 17.3850, zoom: 12.5, label: "Hyderabad, Telangana" },
+    { keys: ["chennai", "600001"], lng: 80.2707, lat: 13.0827, zoom: 12.5, label: "Chennai, Tamil Nadu" },
+    { keys: ["delhi", "new delhi", "110001"], lng: 77.2090, lat: 28.6139, zoom: 12.2, label: "New Delhi, India" },
+  ];
+
+  async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 6000) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        ...options,
+        signal: controller ? controller.signal : undefined,
+      });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function matchLocalItem(trimmed, items) {
+    if (!Array.isArray(items) || !items.length) return null;
+    const low = trimmed.toLowerCase();
+    for (const item of items) {
+      if (item.lat == null || item.lng == null) continue;
+      const ulpin = String(item.ulpin || "").toLowerCase();
+      const title = String(item.title || "").toLowerCase();
+      if (ulpin && ulpin === low) {
+        return { lng: Number(item.lng), lat: Number(item.lat), zoom: 16.8, label: `${item.title || item.ulpin} (${item.ulpin})` };
+      }
+      if (title && title.includes(low) && low.length >= 4) {
+        return { lng: Number(item.lng), lat: Number(item.lat), zoom: 16.5, label: `${item.title}${item.city ? `, ${item.city}` : ""}` };
+      }
+    }
+    return null;
+  }
+
+  function matchKnownPlace(trimmed) {
+    const low = trimmed.toLowerCase().replace(/\s+/g, " ");
+    // Exact key match first
+    for (const p of KNOWN_PLACES) {
+      if (p.keys.includes(low)) {
+        return { lng: p.lng, lat: p.lat, zoom: p.zoom, label: p.label };
+      }
+    }
+    // Contains match for queries like "590009, Belagavi" or "Savagaon Rd"
+    for (const p of KNOWN_PLACES) {
+      if (p.keys.some((k) => k.length >= 4 && low.includes(k))) {
+        return { lng: p.lng, lat: p.lat, zoom: p.zoom, label: p.label };
+      }
+    }
+    return null;
+  }
+
+  async function geocodePlace(query, mapboxToken, items = []) {
     const trimmed = String(query || "").trim();
     if (!trimmed) return null;
 
+    // 1. Exact/title match against loaded parcels, properties, PGs & ULPINs
+    const localItem = matchLocalItem(trimmed, items);
+    if (localItem) return localItem;
+
+    // 2. Instant built-in Belagavi / Karnataka / India directory (zero latency, works offline)
+    const known = matchKnownPlace(trimmed);
+    if (known) return known;
+
+    // 3. Mapbox Geocoding (when token is configured)
     if (mapboxToken) {
       const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
         trimmed
       )}.json?limit=1&access_token=${encodeURIComponent(mapboxToken)}`;
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.features && data.features.length) {
-          const [lng, lat] = data.features[0].center;
-          return { lng, lat, label: data.features[0].place_name };
-        }
+      const data = await fetchJsonWithTimeout(url, {}, 5500);
+      if (data?.features?.length) {
+        const [lng, lat] = data.features[0].center;
+        return { lng, lat, zoom: 15.0, label: data.features[0].place_name };
       }
     }
 
-    // OpenStreetMap Nominatim fallback
-    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(
-      trimmed
-    )}`;
-    const res = await fetch(nomUrl, {
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) return null;
-    const rows = await res.json();
-    if (!rows.length) return null;
-    return {
-      lng: parseFloat(rows[0].lon),
-      lat: parseFloat(rows[0].lat),
-      label: rows[0].display_name,
-    };
+    // 4. Same-origin Flask geocoding proxy (avoids browser CORS/User-Agent blocks + PIN fallback)
+    const proxy = await fetchJsonWithTimeout(
+      `/api/geocode?q=${encodeURIComponent(trimmed)}`,
+      { headers: { Accept: "application/json" } },
+      7000
+    );
+    if (proxy && Number.isFinite(Number(proxy.lng)) && Number.isFinite(Number(proxy.lat))) {
+      return {
+        lng: Number(proxy.lng),
+        lat: Number(proxy.lat),
+        zoom: Number(proxy.zoom) || 15.0,
+        label: proxy.label || trimmed,
+      };
+    }
+
+    // 5. Direct Photon / Nominatim fallback if proxy unavailable
+    const ph = await fetchJsonWithTimeout(
+      `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(trimmed)}`,
+      { headers: { Accept: "application/json" } },
+      5500
+    );
+    if (ph?.features?.length) {
+      const coords = ph.features[0].geometry?.coordinates || [];
+      const props = ph.features[0].properties || {};
+      if (coords.length >= 2) {
+        const label = [props.name, props.city || props.county, props.state, props.country]
+          .filter(Boolean)
+          .join(", ");
+        return {
+          lng: Number(coords[0]),
+          lat: Number(coords[1]),
+          zoom: 14.5,
+          label: label || trimmed,
+        };
+      }
+    }
+
+    const nom = await fetchJsonWithTimeout(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(trimmed)}`,
+      { headers: { Accept: "application/json" } },
+      5500
+    );
+    if (Array.isArray(nom) && nom.length) {
+      return {
+        lng: parseFloat(nom[0].lon),
+        lat: parseFloat(nom[0].lat),
+        zoom: 14.8,
+        label: nom[0].display_name || trimmed,
+      };
+    }
+
+    return null;
   }
 
   // ==================== PIN PICKER MODAL ====================
